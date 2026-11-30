@@ -71,7 +71,7 @@
         "cites_id": "8537276468576283464",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8537276468576283464",
         "serpapi_link": "https://serpapi.com/search.json?cites=8537276468576283464&engine=google_scholar&hl=en",
-        "value": 11
+        "value": 12
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:UHK10RUVsp4C",
       "publication": "arXiv preprint arXiv:2606.08508, 2026",
@@ -177,7 +177,7 @@
         "cites_id": "8727976682675339018",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8727976682675339018",
         "serpapi_link": "https://serpapi.com/search.json?cites=8727976682675339018&engine=google_scholar&hl=en",
-        "value": 81
+        "value": 82
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u-x6o8ySG0sC",
       "publication": "Proceedings of the 30th Annual International Conference on Mobile Computing …, 2024",
@@ -191,7 +191,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 521
+        "value": 524
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -205,7 +205,7 @@
         "cites_id": "7941871506997289466",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7941871506997289466",
         "serpapi_link": "https://serpapi.com/search.json?cites=7941871506997289466&engine=google_scholar&hl=en",
-        "value": 48
+        "value": 50
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:uLbwQdceFCQC",
       "publication": "[Hugging Face #1 Paper of the Day] arXiv preprint arXiv:2608.16590, 2026",
@@ -276,15 +276,15 @@
         "year": 2025
       },
       {
-        "citations": 422,
+        "citations": 429,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 860,
-          "since_2021": 860
+          "all": 867,
+          "since_2021": 867
         }
       },
       {
@@ -301,5 +301,5 @@
       }
     ]
   },
-  "total": 860
+  "total": 867
 }
