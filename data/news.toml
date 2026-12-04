@@ -1,6 +1,19 @@
 [[news]]
+date = '2026/12'
+text = "Received the **Dean's Award for Outstanding Scholarship**, Tsinghua AIR's highest scholarship honor."
+
+[[news]]
 date = '2026/11'
-text = '*SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering* released.'
+text = '*Zetta-RSR: Scaling VLA Post-Training with Interface-Guided Real-Sim-Real Data Collection* released.'
+links = [
+  { label = 'Paper', url = 'https://arxiv.org/abs/2611.41455' },
+  { label = 'Code', url = 'https://github.com/air-embodied-brain/Zetta-Embodiment/tree/feat/rsr' },
+  { label = 'Page', url = 'https://air-embodied-brain.github.io/zetta-rsr' },
+]
+
+[[news]]
+date = '2026/11'
+text = '*SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering* released and ranked [#2 on Hugging Face Daily Papers](https://huggingface.co/papers/date/2026-11-12).'
 links = [
   { label = 'Paper', url = 'https://arxiv.org/abs/2611.13410' },
   { label = 'Blog', url = '/blog/steerdistill-agent-quantization/' },
@@ -34,7 +47,7 @@ links = [
 
 [[news]]
 date = '2026/08'
-text = '*Zeva: In-Context Causal Learning for Generalizable Embodied Manipulation* released. Congrats to [Fu Chen](https://dsdfasfaac.github.io/) and [Xin Ding](https://xinding-bot.github.io).'
+text = '*Zeva: In-Context Causal Learning for Generalizable Embodied Manipulation* released.'
 links = [
   { label = 'Paper', url = 'https://arxiv.org/abs/2608.30880' },
   { label = 'Code', url = 'https://github.com/air-embodied-brain/Zeva' },
@@ -44,7 +57,7 @@ links = [
 
 [[news]]
 date = '2026/08'
-text = '*Zetta ζ: An Efficient Closed-Loop Embodied Harness for Self-Evolving Physical Intelligence* released. Congrats to [team](https://github.com/orgs/air-embodied-brain).'
+text = '*Zetta ζ: An Efficient Closed-Loop Embodied Harness for Self-Evolving Physical Intelligence* released and ranked [#1 on Hugging Face Daily Papers](https://huggingface.co/papers/date/2026-08-20). Congrats to [team](https://github.com/orgs/air-embodied-brain).'
 links = [
   { label = 'Paper', url = 'https://arxiv.org/abs/2608.16590' },
   { label = 'Code', url = 'https://github.com/air-embodied-brain/Zetta-Embodiment' },
@@ -61,7 +74,7 @@ links = [
 
 [[news]]
 date = '2026/08'
-text = '**Embodied.cpp** v1.0 released: a portable C++ inference runtime for embodied AI models. Congrats to [Borui Li](https://www.liborui.cn) and [Hao Wu](https://hackhao.github.io).'
+text = '*Embodied.cpp v1.0* released: a portable C++ inference runtime for embodied AI models.'
 links = [
   { label = 'Paper', url = 'https://arxiv.org/abs/2607.02501' },
   { label = 'Code', url = 'https://github.com/SEU-PAISys/Embodied.cpp' },
@@ -69,7 +82,7 @@ links = [
 
 [[news]]
 date = '2026/07'
-text = '**Cosmos Lite** released: efficient deployment and rollout on consumer-grade GPUs for Cosmos 3 robot policies.'
+text = '*Cosmos Lite* released: efficient deployment and rollout on consumer-grade GPUs for Cosmos 3 robot policies.'
 links = [
   { label = 'Blog', url = '/blog/cosmos-lite-v030' },
   { label = 'Code', url = 'https://github.com/xxxxyu/cosmos-lite' },
@@ -85,7 +98,7 @@ links = [
 
 [[news]]
 date = '2026/06'
-text = '**Vec-LUT** received <strong class="highlight">Best Paper Award Runner-Up</strong> at **ACM MobiSys 2026**. Awesome work with [Chengyu Yin](https://huggingface.co/Cipherxzc)!'
+text = '*Vec-LUT* received <strong class="highlight">Best Paper Award Runner-Up</strong> at **ACM MobiSys 2026** (2 of 302 submissions). Awesome work with [Chengyu Yin](https://huggingface.co/Cipherxzc)!'
 links = [
   { label = 'Paper', url = 'https://dl.acm.org/doi/10.1145/3745756.3809200' },
   { label = 'Blog', url = '/blog/vec-lut-parallel-low-bit-llm' },
@@ -161,7 +174,7 @@ links = [
 
 [[news]]
 date = '2022/03'
-text = '*DIMMining: Pruning-Efficient and Parallel Graph Mining on Near-Memory-Computing* accepted to **ISCA 2022**. Congrats to [Guohao Dai](https://scholar.google.com/citations?user=gz3Tkl0AAAAJ) and [Zhenhua Zhu](https://scholar.google.com/citations?hl=zh-CN&user=Y3IiQmQAAAAJ&view_op=list_works&sortby=pubdate).'
+text = '*DIMMining: Pruning-Efficient and Parallel Graph Mining on Near-Memory-Computing* accepted to **ISCA 2022**. Congrats to [Guohao Dai](https://scholar.google.com/citations?user=gz3Tkl0AAAAJ) and [Zhenhua Zhu](https://scholar.google.com/citations?hl=zh-CN&user=Y3IiQmQAAAAJ).'
 links = [
   { label = 'Paper', url = 'https://dl.acm.org/doi/10.1145/3470496.3527388' },
 ]

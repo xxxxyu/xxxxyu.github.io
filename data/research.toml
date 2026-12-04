@@ -261,6 +261,26 @@ term_ids = ["self-improvement", "failure-recovery", "closed-loop-control", "fail
 node_radius = 6.8
 
 [[works]]
+id = "zetta-rsr"
+label = "Zetta-RSR"
+paper_url = "https://arxiv.org/abs/2611.41455"
+x = 555
+y = 355
+topics = ["embodied", "agents"]
+role = "collaborator"
+role_en = "Sixth author"
+role_zh = "合作作者"
+summary_en = "Simulation-derived skill interfaces guide real-robot data collection for iterative VLA post-training."
+summary_zh = "在仿真中构建技能接口，指导真机自主采集数据，并用于迭代式 VLA 后训练。"
+primary_terms = ["Policy Adaptation", "Self-improvement"]
+secondary_terms = ["Robot Simulation", "Failure Recovery"]
+contexts = ["Vision-Language-Action Models (VLAs)", "Embodied Agents"]
+contribution_weight = 0.4
+author_rank = "6/11"
+term_ids = ["policy-adaptation", "self-improvement", "simulation", "failure-recovery"]
+node_radius = 7.3
+
+[[works]]
 id = "embodiskill"
 label = "EmbodiSkill"
 paper_url = "https://arxiv.org/abs/2605.10332"

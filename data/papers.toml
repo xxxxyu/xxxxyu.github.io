@@ -1,4 +1,14 @@
 [[papers]]
+title = 'Zetta-RSR: Scaling VLA Post-Training with Interface-Guided Real-Sim-Real Data Collection'
+authors = 'Yikai Zheng*, Fu Chen*, Xin Ding*, Kejun Gao, Xuanyi Xie, Xiangyu Li, Bingjia Huang, Kun Li, Hao Wu, Yunxin Liu, Ting Cao'
+venue = 'ArXiv preprint'
+year = 2026
+paper_url = 'https://arxiv.org/abs/2611.41455'
+code_url = 'https://github.com/air-embodied-brain/Zetta-Embodiment/tree/feat/rsr'
+page_url = 'https://air-embodied-brain.github.io/zetta-rsr'
+featured = false
+
+[[papers]]
 title = 'SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering'
 citation_id = 'IjoWeIMAAAAJ:Fu2w8maKXqMC'
 authors = 'Genming Cui*, Xiangyu Li*‡, Zixu Hao, Xin Ding, Yunxin Liu, Ting Cao'

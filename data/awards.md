@@ -1,5 +1,6 @@
+- 清华大学智能产业研究院<strong>院长奖学金（AIR 院设最高荣誉奖学金）</strong>, 2026/12
 - 惠妍英才奖学金, 2026/10
-- ACM MobiSys 2026 <strong><span class="highlight">Best Paper Award Runner-Up</span></strong>, 2026/06
+- ACM MobiSys 2026 <strong><span class="highlight">Best Paper Award Runner-Up</span></strong> (2 of 302 submissions), 2026/06
 - ACM MobiSys 2026 Student Travel Grant, 2026/05
 - 清华之友-智能产业研究院清智奖学金, 2025/12
 - 清华之友-济宁英才奖学金, 2024/11

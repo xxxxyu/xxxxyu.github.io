@@ -13,7 +13,7 @@ display_title = "关于「李翔宇」"
 
 - 训练与推理基础设施（[OxyGen](https://air-embodied-brain.github.io/OxyGen)，[Cosmos Lite](https://github.com/xxxxyu/cosmos-lite)，[Embodied.cpp](https://github.com/SEU-PAISys/Embodied.cpp)，[Patchwork](https://arxiv.org/abs/2610.33582)）
 - 运行时失败检测与上下文学习（[ActProbe](https://air-embodied-brain.github.io/actprobe)，[Zeva](https://air-embodied-brain.github.io/Zeva)）
-- 智能体的闭环学习与能力提升（[SteerDistill](https://air-embodied-brain.github.io/SteerDistill)，[Zetta ζ](https://air-embodied-brain.github.io/zetta)）
+- 智能体的闭环学习与能力提升（[SteerDistill](https://air-embodied-brain.github.io/SteerDistill)，[Zetta ζ](https://air-embodied-brain.github.io/zetta)，[Zetta-RSR](https://air-embodied-brain.github.io/zetta-rsr)）
 
 其中，[OxyGen](https://air-embodied-brain.github.io/OxyGen) 已被 NeurIPS 2026 接收，[Zetta ζ](https://air-embodied-brain.github.io/zetta) 已获超过 1000 个 GitHub stars。
 

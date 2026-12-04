@@ -327,6 +327,12 @@ location = "https://arxiv.org/html/2608.16590v1"
 note = "Online critics, recovery skills, closed-loop governance; Z-Infra scheduling, heterogeneous resources and quantization. No formal keywords found."
 
 [[sources]]
+id = "zetta-rsr-paper"
+kind = "paper_abstract_and_body"
+location = "https://arxiv.org/html/2611.41455v2"
+note = "Simulation defines skill interfaces for real-robot data collection and recovery. Verified trajectories are used in successive rounds of VLA post-training."
+
+[[sources]]
 id = "zeva-paper"
 kind = "paper_index_terms_and_body"
 location = "https://arxiv.org/html/2608.30880v1"
@@ -482,6 +488,15 @@ contexts = ["embodied-agents"]
 sources = ["zetta-paper"]
 evidence_status = "review"
 note = "System-level terms describe Z-Infra; confirm whether they should appear on the main node or only in details. No claim of weight-updating online learning."
+
+[[assignments]]
+work_id = "zetta-rsr"
+primary = ["policy-adaptation", "self-improvement"]
+secondary = ["simulation", "failure-recovery"]
+contexts = ["vla", "embodied-agents"]
+sources = ["zetta-rsr-paper"]
+evidence_status = "supported"
+note = "The policy is updated between Real-Sim-Real rounds. Simulation and recovery support the data collection that drives each update."
 
 [[assignments]]
 work_id = "embodiskill"

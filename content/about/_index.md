@@ -13,7 +13,7 @@ I work on **self-evolving physical AI (PSI, physical self-improvement)**: how ag
 
 - Training and inference infra ([OxyGen](https://air-embodied-brain.github.io/OxyGen), [Cosmos Lite](https://github.com/xxxxyu/cosmos-lite), [Embodied.cpp](https://github.com/SEU-PAISys/Embodied.cpp), [Patchwork](https://arxiv.org/abs/2610.33582))
 - Runtime failure detection and in-context learning ([ActProbe](https://air-embodied-brain.github.io/actprobe), [Zeva](https://air-embodied-brain.github.io/Zeva))
-- Closed-loop learning and agent improvement ([SteerDistill](https://air-embodied-brain.github.io/SteerDistill), [Zetta ζ](https://air-embodied-brain.github.io/zetta))
+- Closed-loop learning and agent improvement ([SteerDistill](https://air-embodied-brain.github.io/SteerDistill), [Zetta ζ](https://air-embodied-brain.github.io/zetta), [Zetta-RSR](https://air-embodied-brain.github.io/zetta-rsr))
 
 [OxyGen](https://air-embodied-brain.github.io/OxyGen) has been accepted to NeurIPS 2026, and [Zetta ζ](https://air-embodied-brain.github.io/zetta) has received over 1,000 GitHub stars.
 
