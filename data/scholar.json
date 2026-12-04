@@ -135,7 +135,7 @@
         "cites_id": "12200290515652207140",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12200290515652207140",
         "serpapi_link": "https://serpapi.com/search.json?cites=12200290515652207140&engine=google_scholar&hl=en",
-        "value": 38
+        "value": 41
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:eq2jaN3J8jMC",
       "publication": "arXiv preprint arXiv:2605.10332, 2026",
@@ -191,7 +191,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 524
+        "value": 525
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -205,7 +205,7 @@
         "cites_id": "7941871506997289466",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7941871506997289466",
         "serpapi_link": "https://serpapi.com/search.json?cites=7941871506997289466&engine=google_scholar&hl=en",
-        "value": 51
+        "value": 53
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:uLbwQdceFCQC",
       "publication": "[Hugging Face #1 Paper of the Day] arXiv preprint arXiv:2608.16590, 2026",
@@ -276,15 +276,15 @@
         "year": 2025
       },
       {
-        "citations": 432,
+        "citations": 438,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 870,
-          "since_2021": 870
+          "all": 876,
+          "since_2021": 876
         }
       },
       {
@@ -301,5 +301,5 @@
       }
     ]
   },
-  "total": 870
+  "total": 876
 }
