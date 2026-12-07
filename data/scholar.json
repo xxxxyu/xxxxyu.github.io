@@ -43,7 +43,7 @@
         "cites_id": "6096907014502738668",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=6096907014502738668",
         "serpapi_link": "https://serpapi.com/search.json?cites=6096907014502738668&engine=google_scholar&hl=en",
-        "value": 4
+        "value": 5
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:JQOojiI6XY0C",
       "publication": "arXiv preprint arXiv:2607.02501, 2026",
@@ -71,7 +71,7 @@
         "cites_id": "8537276468576283464",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8537276468576283464",
         "serpapi_link": "https://serpapi.com/search.json?cites=8537276468576283464&engine=google_scholar&hl=en",
-        "value": 14
+        "value": 15
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:UHK10RUVsp4C",
       "publication": "arXiv preprint arXiv:2606.08508, 2026",
@@ -110,7 +110,7 @@
         "cites_id": "10563871079539449701",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=10563871079539449701",
         "serpapi_link": "https://serpapi.com/search.json?cites=10563871079539449701&engine=google_scholar&hl=en",
-        "value": 92
+        "value": 93
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:d1gkVwhDpl0C",
       "publication": "Proceedings of the 49th Annual International Symposium on Computer …, 2022",
@@ -135,7 +135,7 @@
         "cites_id": "12200290515652207140",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12200290515652207140",
         "serpapi_link": "https://serpapi.com/search.json?cites=12200290515652207140&engine=google_scholar&hl=en",
-        "value": 39
+        "value": 40
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:eq2jaN3J8jMC",
       "publication": "arXiv preprint arXiv:2605.10332, 2026",
@@ -170,6 +170,17 @@
       "title": "OxyGen: Unified KV Cache Management for VLA Inference under Multi-Task Parallelism",
       "year": "2026"
     },
+    "IjoWeIMAAAAJ:kzcrU_BdoSEC": {
+      "authors": "Y Zheng, F Chen, X Ding, K Gao, X Xie, X Li, B Huang, K Li, H Wu, Y Liu, ...",
+      "citation_id": "IjoWeIMAAAAJ:kzcrU_BdoSEC",
+      "cited_by": {
+        "value": 0
+      },
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:kzcrU_BdoSEC",
+      "publication": "arXiv preprint arXiv:2611.41455, 2026",
+      "title": "Zetta-RSR: Scaling VLA Post-Training with Interface-Guided Real-Sim-Real Data Collection",
+      "year": "2026"
+    },
     "IjoWeIMAAAAJ:u-x6o8ySG0sC": {
       "authors": "X Li, Y Li, Y Li, T Cao, Y Liu",
       "citation_id": "IjoWeIMAAAAJ:u-x6o8ySG0sC",
@@ -191,7 +202,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 527
+        "value": 528
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -205,7 +216,7 @@
         "cites_id": "7941871506997289466",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7941871506997289466",
         "serpapi_link": "https://serpapi.com/search.json?cites=7941871506997289466&engine=google_scholar&hl=en",
-        "value": 57
+        "value": 60
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:uLbwQdceFCQC",
       "publication": "[Hugging Face #1 Paper of the Day] arXiv preprint arXiv:2608.16590, 2026",
@@ -276,15 +287,15 @@
         "year": 2025
       },
       {
-        "citations": 446,
+        "citations": 454,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 884,
-          "since_2021": 884
+          "all": 892,
+          "since_2021": 892
         }
       },
       {
@@ -301,5 +312,5 @@
       }
     ]
   },
-  "total": 884
+  "total": 892
 }
