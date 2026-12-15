@@ -71,7 +71,7 @@
         "cites_id": "8537276468576283464",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8537276468576283464",
         "serpapi_link": "https://serpapi.com/search.json?cites=8537276468576283464&engine=google_scholar&hl=en",
-        "value": 15
+        "value": 16
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:UHK10RUVsp4C",
       "publication": "arXiv preprint arXiv:2606.08508, 2026",
@@ -202,7 +202,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 533
+        "value": 534
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -287,15 +287,15 @@
         "year": 2025
       },
       {
-        "citations": 467,
+        "citations": 468,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 907,
-          "since_2021": 907
+          "all": 909,
+          "since_2021": 909
         }
       },
       {
@@ -312,5 +312,5 @@
       }
     ]
   },
-  "total": 907
+  "total": 909
 }
