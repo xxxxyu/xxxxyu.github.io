@@ -1,5 +1,15 @@
 [[news]]
 date = '2026/12'
+text = '*SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering* accepted to **ICLR 2027**.'
+links = [
+  { label = 'Paper', url = 'https://arxiv.org/abs/2611.13410' },
+  { label = 'Blog', url = '/blog/steerdistill-agent-quantization/' },
+  { label = 'Code', url = 'https://github.com/air-embodied-brain/SteerDistill' },
+  { label = 'Page', url = 'https://air-embodied-brain.github.io/SteerDistill' },
+]
+
+[[news]]
+date = '2026/12'
 text = "Received the **Dean's Award for Outstanding Scholarship**, Tsinghua AIR's highest scholarship honor."
 
 [[news]]

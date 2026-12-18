@@ -2,6 +2,7 @@
 import math
 import tomllib
 import unittest
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +16,12 @@ class ResearchDataTests(unittest.TestCase):
         taxonomy = tomllib.loads((ROOT / "data/research-taxonomy.en.toml").read_text(encoding="utf-8"))
         cls.assignments = {item["work_id"]: item for item in taxonomy["assignments"]}
         cls.terms = {item["id"]: item for item in taxonomy["terms"]}
+
+    def test_paper_release_dates_are_iso_calendar_dates(self):
+        for paper in self.papers:
+            with self.subTest(paper=paper["title"]):
+                release_date = paper["release_date"]
+                self.assertEqual(date.fromisoformat(release_date).isoformat(), release_date)
 
     def test_every_publication_is_represented_exactly_once(self):
         references = [w["paper_url"] for w in self.works if "paper_url" in w]

@@ -15,7 +15,7 @@ I work on **self-evolving physical AI (PSI, physical self-improvement)**: how ag
 - Runtime failure detection and in-context learning ([ActProbe](https://air-embodied-brain.github.io/actprobe), [Zeva](https://air-embodied-brain.github.io/Zeva))
 - Closed-loop learning and agent improvement ([SteerDistill](https://air-embodied-brain.github.io/SteerDistill), [Zetta ζ](https://air-embodied-brain.github.io/zetta), [Zetta-RSR](https://air-embodied-brain.github.io/zetta-rsr))
 
-[OxyGen](https://air-embodied-brain.github.io/OxyGen) has been accepted to NeurIPS 2026, and [Zetta ζ](https://air-embodied-brain.github.io/zetta) has received over 1,000 GitHub stars.
+[SteerDistill](https://air-embodied-brain.github.io/SteerDistill) was accepted to ICLR 2027 and [OxyGen](https://air-embodied-brain.github.io/OxyGen) to NeurIPS 2026. [Zetta ζ](https://air-embodied-brain.github.io/zetta) has received over 1,000 GitHub stars.
 
 My earlier work focused on efficient inference systems for edge devices ([FlexNN](https://github.com/xxxxyu/FlexNN), [Vec-LUT](https://github.com/OpenBitSys/vlut.cpp)). [Vec-LUT](https://github.com/OpenBitSys/vlut.cpp) received **MobiSys 2026 Best Paper Award Runner-Up** recognition. I also led the *Efficiency* section of the [Personal LLM Agents](https://arxiv.org/abs/2401.05459) survey, which has received over 500 citations.
 

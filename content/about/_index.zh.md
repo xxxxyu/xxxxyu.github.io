@@ -15,7 +15,7 @@ display_title = "关于「李翔宇」"
 - 运行时失败检测与上下文学习（[ActProbe](https://air-embodied-brain.github.io/actprobe)，[Zeva](https://air-embodied-brain.github.io/Zeva)）
 - 智能体的闭环学习与能力提升（[SteerDistill](https://air-embodied-brain.github.io/SteerDistill)，[Zetta ζ](https://air-embodied-brain.github.io/zetta)，[Zetta-RSR](https://air-embodied-brain.github.io/zetta-rsr)）
 
-其中，[OxyGen](https://air-embodied-brain.github.io/OxyGen) 已被 NeurIPS 2026 接收，[Zetta ζ](https://air-embodied-brain.github.io/zetta) 已获超过 1000 个 GitHub stars。
+其中，[SteerDistill](https://air-embodied-brain.github.io/SteerDistill) 和 [OxyGen](https://air-embodied-brain.github.io/OxyGen) 分别被 ICLR 2027 和 NeurIPS 2026 接收。[Zetta ζ](https://air-embodied-brain.github.io/zetta) 已获超过 1000 个 GitHub stars。
 
 我的早期工作关注端侧设备上的高效推理系统（[FlexNN](https://github.com/xxxxyu/FlexNN)，[Vec-LUT](https://github.com/OpenBitSys/vlut.cpp)），其中 [Vec-LUT](https://github.com/OpenBitSys/vlut.cpp) 获 **MobiSys 2026 Best Paper Award Runner-Up**；作为效率章节负责人参与的个人智能体领域综述 [Personal LLM Agents](https://arxiv.org/abs/2401.05459) 已获超过 500 次引用。
 

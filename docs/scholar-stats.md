@@ -21,8 +21,15 @@ renders its authored publication information. Add the ID after Scholar includes
 the paper in the author listing. Update the configured ID if its record is
 replaced in Scholar.
 
-The site's titles, authors, links, order and `featured` selection are authored in
-`data/papers.toml`. The research map uses readable `work.id` values for its nodes,
+The site's titles, authors, links, release dates and `featured` selection are
+authored in `data/papers.toml`. Papers and Selected Papers show the newest
+`release_date` first. Use the arXiv v1 submission date or, for papers without
+an arXiv preprint, the publisher's first online publication date. Store it as
+a quoted `YYYY-MM-DD` string. On acceptance, update `venue` and `year`, keep
+`release_date` unchanged, and add the announcement to `data/news.toml` under
+the month of acceptance.
+
+The research map uses readable `work.id` values for its nodes,
 edges and deep links, and associates papers through `paper_url`.
 
 ## Running a refresh

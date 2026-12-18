@@ -3,6 +3,7 @@ title = 'Zetta-RSR: Scaling VLA Post-Training with Interface-Guided Real-Sim-Rea
 authors = 'Yikai Zheng*, Fu Chen*, Xin Ding*, Kejun Gao, Xuanyi Xie, Xiangyu Li, Bingjia Huang, Kun Li, Hao Wu, Yunxin Liu, Ting Cao'
 venue = 'ArXiv preprint'
 year = 2026
+release_date = '2026-11-30'
 paper_url = 'https://arxiv.org/abs/2611.41455'
 code_url = 'https://github.com/air-embodied-brain/Zetta-Embodiment/tree/feat/rsr'
 page_url = 'https://air-embodied-brain.github.io/zetta-rsr'
@@ -12,8 +13,9 @@ featured = false
 title = 'SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering'
 citation_id = 'IjoWeIMAAAAJ:Fu2w8maKXqMC'
 authors = 'Genming Cui*, Xiangyu Li*‡, Zixu Hao, Xin Ding, Yunxin Liu, Ting Cao'
-venue = 'ArXiv preprint'
-year = 2026
+venue = 'ICLR 2027'
+year = 2027
+release_date = '2026-11-10'
 notes = 'Project lead, [#2 Paper of the Day (Hugging Face)](https://huggingface.co/papers/date/2026-11-12)'
 paper_url = 'https://arxiv.org/abs/2611.13410'
 blog_url = '/blog/steerdistill-agent-quantization/'
@@ -28,6 +30,7 @@ citation_id = 'IjoWeIMAAAAJ:W5xh706n7nkC'
 authors = 'Zixu Hao, Weijun Wang, Xiangyu Li, Liang Mi, Hao Wu, Yunxin Liu, Ting Cao'
 venue = 'ArXiv preprint'
 year = 2026
+release_date = '2026-10-24'
 paper_url = 'https://arxiv.org/abs/2610.33582'
 featured = false
 
@@ -37,6 +40,7 @@ citation_id = 'IjoWeIMAAAAJ:_Ybze24A_UAC'
 authors = 'Fu Chen*, Xin Ding*, Bingjia Huang, Xiangyu Li, Mingju Wang, Jiawei He, Kun Li, Wei Sun, Yunxin Liu, Hao Wu, Ting Cao'
 venue = 'ArXiv preprint'
 year = 2026
+release_date = '2026-08-31'
 paper_url = 'https://arxiv.org/abs/2608.30880'
 code_url = 'https://github.com/air-embodied-brain/Zeva'
 page_url = 'https://air-embodied-brain.github.io/Zeva'
@@ -52,6 +56,7 @@ citation_id = 'IjoWeIMAAAAJ:uLbwQdceFCQC'
 authors = 'Xin Ding*, Liang Mi*, Mingzhe Huang*, Zixuan Wang*, Chao Zhang*, Zixu Hao*, Fu Chen, Xiangyu Li, Yikai Zheng, Yaoyu Guo, Weijun Wang, Kun Li, Hao Wu, Yunxin Liu, Ting Cao'
 venue = 'ArXiv preprint'
 year = 2026
+release_date = '2026-08-17'
 paper_url = 'https://arxiv.org/abs/2608.16590'
 code_url = 'https://github.com/air-embodied-brain/Zetta-Embodiment'
 page_url = 'https://AIR-embodied-brain.github.io/zetta'
@@ -63,22 +68,24 @@ featured = true
 highlight = true
 
 [[papers]]
-title = 'Embodied.cpp: A Portable Inference Runtime of Embodied AI Models on Heterogeneous Robots'
-citation_id = 'IjoWeIMAAAAJ:JQOojiI6XY0C'
-authors = 'Ling Xu, Borui Li†, Hao Wu†, Chuyu Han, Xiangyu Li, Mohan Hua, Shiqi Jiang, Ting Cao, Chuanyou Li, Sheng Zhong, Shuai Wang'
-venue = 'ArXiv preprint'
-year = 2026
-paper_url = 'https://arxiv.org/abs/2607.02501'
-code_url = 'https://github.com/SEU-PAISys/Embodied.cpp'
-featured = false
-
-[[papers]]
 title = 'DWI: Efficient On-Device LLM Decoding Through Dynamic Width Selection on Nested Models'
 citation_id = 'IjoWeIMAAAAJ:dQ2og3OwTAUC'
 authors = 'Weining Chen, Yongheng Deng, Xiang Wang, Ziyan Fu, Xiangyu Li, Ting Cao'
 venue = 'IEEE Transactions on Mobile Computing (TMC)'
 year = 2026
+release_date = '2026-07-08'
 paper_url = 'https://ieeexplore.ieee.org/document/11599643'
+featured = false
+
+[[papers]]
+title = 'Embodied.cpp: A Portable Inference Runtime of Embodied AI Models on Heterogeneous Robots'
+citation_id = 'IjoWeIMAAAAJ:JQOojiI6XY0C'
+authors = 'Ling Xu, Borui Li†, Hao Wu†, Chuyu Han, Xiangyu Li, Mohan Hua, Shiqi Jiang, Ting Cao, Chuanyou Li, Sheng Zhong, Shuai Wang'
+venue = 'ArXiv preprint'
+year = 2026
+release_date = '2026-07-02'
+paper_url = 'https://arxiv.org/abs/2607.02501'
+code_url = 'https://github.com/SEU-PAISys/Embodied.cpp'
 featured = false
 
 [[papers]]
@@ -87,6 +94,7 @@ citation_id = 'IjoWeIMAAAAJ:5awf1xo2G04C'
 authors = 'Xiangyu Li'
 venue = 'ACM MobiSys Companion 2026'
 year = 2026
+release_date = '2026-06-20'
 paper_url = 'https://dl.acm.org/doi/10.1145/3812835.3814828'
 featured = false
 
@@ -96,6 +104,7 @@ citation_id = 'IjoWeIMAAAAJ:UHK10RUVsp4C'
 authors = 'Bingjia Huang*, Xiangyu Li*, Xiang Wang, Liang Mi, Zixu Hao, Weijun Wang, Hao Wu, Kun Li, Yunxin Liu, Ting Cao'
 venue = 'ArXiv preprint'
 year = 2026
+release_date = '2026-06-07'
 paper_url = 'https://arxiv.org/abs/2606.08508'
 code_url = 'https://github.com/air-embodied-brain/actprobe'
 page_url = 'https://air-embodied-brain.github.io/actprobe'
@@ -108,6 +117,7 @@ citation_id = 'IjoWeIMAAAAJ:eq2jaN3J8jMC'
 authors = 'Ruofei Ju*, Xinrui Wang*, Xin Ding, Yifan Yang, Hao Wu, Shiqi Jiang, Qianxi Zhang, Hao Wen, Xiangyu Li, Weijun Wang, Kun Li, Yunxin Liu, Haipeng Dai, Wei Wang, Ting Cao'
 venue = 'ArXiv preprint'
 year = 2026
+release_date = '2026-05-11'
 paper_url = 'https://arxiv.org/abs/2605.10332'
 code_url = 'https://github.com/air-embodied-brain/EmbodiSkill'
 featured = false
@@ -119,6 +129,7 @@ citation_id = 'IjoWeIMAAAAJ:hkOj_22Ku90C'
 authors = 'Xiangyu Li, Huaizhi Tang, Xin Ding, Weijun Wang, Ting Cao, Yunxin Liu'
 venue = 'NeurIPS 2026'
 year = 2026
+release_date = '2026-03-15'
 notes = 'Main Track, Poster'
 paper_url = 'https://arxiv.org/abs/2603.14371'
 blog_url = '/blog/oxygen-mot-vla-inference/'
@@ -133,6 +144,7 @@ citation_id = 'IjoWeIMAAAAJ:D_sINldO8mEC'
 authors = 'Xiangyu Li*, Chengyu Yin*, Weijun Wang, Jianyu Wei, Ting Cao, Yunxin Liu'
 venue = 'ACM MobiSys 2026'
 year = 2026
+release_date = '2025-12-06'
 notes = '<strong class="highlight">Best Paper Award Runner-Up</strong>, [Results Reproduced @AE](https://www.acm.org/%70%75%62%6c%69%63%61%74%69%6f%6e%73/policies/artifact-review-and-badging-current)'
 paper_url = 'https://dl.acm.org/doi/10.1145/3745756.3809200'
 blog_url = '/blog/vec-lut-parallel-low-bit-llm/'
@@ -142,22 +154,24 @@ featured = true
 highlight = true
 
 [[papers]]
-title = 'An Empirical Study of LLM Reasoning Ability Under Strict Output Length Constraint'
-citation_id = 'IjoWeIMAAAAJ:zA6iFVUQeVQC'
-authors = 'Yi Sun, Han Wang, Jiaqiang Li, Jiacheng Liu, Xiangyu Li, Hao Wen, Yizhen Yuan, Huiwen Zheng, Yan Liang, Yuanchun Li, Yunxin Liu'
-venue = 'EMNLP 2025'
-year = 2025
-notes = 'Main Conference'
-paper_url = 'https://arxiv.org/abs/2504.14350'
-page_url = 'https://time-is-up.github.io'
-
-[[papers]]
 title = 'Squeezer: Efficient Multi-DNN Inference for Edge Video Analytics via Cross-Model Scheduling'
 citation_id = 'IjoWeIMAAAAJ:fPk4N6BV_jEC'
 authors = 'Xiang Wang, Lingxiao Ma, Ziyan Fu, Xiangyu Li, Yuanchun Li, Ju Ren, Yaoxue Zhang, Yunxin Liu'
 venue = 'IEEE Transactions on Mobile Computing (TMC)'
 year = 2025
+release_date = '2025-07-24'
 paper_url = 'https://ieeexplore.ieee.org/abstract/document/11096018'
+
+[[papers]]
+title = 'An Empirical Study of LLM Reasoning Ability Under Strict Output Length Constraint'
+citation_id = 'IjoWeIMAAAAJ:zA6iFVUQeVQC'
+authors = 'Yi Sun, Han Wang, Jiaqiang Li, Jiacheng Liu, Xiangyu Li, Hao Wen, Yizhen Yuan, Huiwen Zheng, Yan Liang, Yuanchun Li, Yunxin Liu'
+venue = 'EMNLP 2025'
+year = 2025
+release_date = '2025-04-19'
+notes = 'Main Conference'
+paper_url = 'https://arxiv.org/abs/2504.14350'
+page_url = 'https://time-is-up.github.io'
 
 [[papers]]
 title = 'ChainStream: An LLM-based Framework for Unified Synthetic Sensing'
@@ -165,6 +179,7 @@ citation_id = 'IjoWeIMAAAAJ:TQgYirikUcIC'
 authors = 'Jiacheng Liu, Yuanchun Li, Liangyan Li, Yi Sun, Hao Wen, Xiangyu Li, Yao Guo, Yunxin Liu'
 venue = 'ArXiv preprint'
 year = 2024
+release_date = '2024-12-13'
 paper_url = 'https://arxiv.org/abs/2412.15240'
 code_url = 'https://github.com/MobileLLM/ChainStream'
 page_url = 'https://mobilellm.github.io/ChainStream'
@@ -174,6 +189,7 @@ title = 'FlexNN: Efficient and Adaptive DNN Inference on Memory-Constrained Edge
 authors = 'Xiangyu Li, Yuanchun Li, Yuanzhe Li, Ting Cao, Yunxin Liu'
 venue = 'ACM MobiCom 2024'
 year = 2024
+release_date = '2024-05-29'
 paper_url = 'https://dl.acm.org/doi/10.1145/3636534.3649391'
 slides_url = 'https://github.com/xxxxyu/FlexNN/blob/main/assets/FlexNN-MobiCom.pdf'
 code_url = 'https://github.com/xxxxyu/FlexNN'
@@ -187,6 +203,7 @@ title = 'Personal LLM Agents: Insights and Survey about the Capability, Efficien
 authors = 'Yuanchun Li†, Hao Wen‡, Weijun Wang‡, Xiangyu Li‡, Yizhen Yuan‡, Guohong Liu‡, Jiacheng Liu, Wenxing Xu, Xiang Wang, Yi Sun, Rui Kong, Yile Wang, Hanfei Geng, Jian Luan, Xuefeng Jin, Zilong Ye, Guanjing Xiong, Fan Zhang, Xiang Li, Mengwei Xu, Zhijun Li, Peng Li, Yang Liu, Ya-Qin Zhang, Yunxin Liu'
 venue = 'ArXiv preprint'
 year = 2024
+release_date = '2024-01-10'
 paper_url = 'https://arxiv.org/abs/2401.05459'
 code_url = 'https://github.com/MobileLLM/Personal_LLM_Agents_Survey'
 citation_id = 'IjoWeIMAAAAJ:u5HHmVD_uO8C'
@@ -202,5 +219,6 @@ title = 'DIMMining: Pruning-Efficient and Parallel Graph Mining on Near-Memory-C
 authors = 'Guohao Dai, Zhenhua Zhu, Tianyu Fu, Chiyue Wei, Bangyan Wang, Xiangyu Li, Yuan Xie, Huazhong Yang, Yu Wang'
 venue = 'ISCA 2022'
 year = 2022
+release_date = '2022-06-11'
 paper_url = 'https://dl.acm.org/doi/10.1145/3470496.3527388'
 citation_id = 'IjoWeIMAAAAJ:d1gkVwhDpl0C'

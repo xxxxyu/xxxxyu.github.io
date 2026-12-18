@@ -87,7 +87,7 @@
 
 {# ── Selected Papers (featured) ── #}
 {% set pub_data = load_data(path="data/papers.toml") %}
-{% set pubs = pub_data.papers %}
+{% set pubs = pub_data.papers | sort(attribute="release_date") | reverse %}
 
 <div class="section-heading">
   <h2 data-i18n-text="selected_papers">{{ trans(key="selected_papers", lang=section.lang) }}</h2>

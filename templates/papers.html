@@ -15,7 +15,7 @@
 </header>
 
 {% set pub_data = load_data(path="data/papers.toml") %}
-{% set pubs = pub_data.papers %}
+{% set pubs = pub_data.papers | sort(attribute="release_date") | reverse %}
 
 <div class="papers-index">
 {% for pub in pubs %}
