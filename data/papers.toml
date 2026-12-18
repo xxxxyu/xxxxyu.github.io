@@ -70,7 +70,7 @@ highlight = true
 [[papers]]
 title = 'DWI: Efficient On-Device LLM Decoding Through Dynamic Width Selection on Nested Models'
 citation_id = 'IjoWeIMAAAAJ:dQ2og3OwTAUC'
-authors = 'Weining Chen, Yongheng Deng, Xiang Wang, Ziyan Fu, Xiangyu Li, Ting Cao'
+authors = 'Weining Chen, Yongheng Deng, Xiang Wang, Ziyan Fu, Xiangyu Li, Ting Cao, Yunxin Liu, Ju Ren'
 venue = 'IEEE Transactions on Mobile Computing (TMC)'
 year = 2026
 release_date = '2026-07-08'
