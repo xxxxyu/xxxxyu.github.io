@@ -21,7 +21,7 @@
         "value": 7
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:D_sINldO8mEC",
-      "publication": "[Best Paper Award Runner-Up] Proceedings of the 24th Annual International …, 2026",
+      "publication": "[MobiSys 2026 Best Paper Award Runner-Up] Proceedings of the 24th Annual …, 2026",
       "title": "Vec-LUT: Vector Table Lookup for Parallel Ultra-Low-Bit LLM Inference on Edge Devices",
       "year": "2026"
     },
@@ -32,7 +32,7 @@
         "value": 0
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:Fu2w8maKXqMC",
-      "publication": "[Hugging Face #2 Paper of the Day] arXiv preprint arXiv:2611.13410, 2026",
+      "publication": "[ICLR 2027] [Hugging Face #2 Paper of the Day] arXiv preprint arXiv:2611.13410, 2026",
       "title": "SteerDistill: Quantizing LLM Agents via Closed-Loop Teacher Steering",
       "year": "2026"
     },
@@ -202,7 +202,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 534
+        "value": 535
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -287,15 +287,15 @@
         "year": 2025
       },
       {
-        "citations": 468,
+        "citations": 469,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 909,
-          "since_2021": 909
+          "all": 910,
+          "since_2021": 910
         }
       },
       {
@@ -312,5 +312,5 @@
       }
     ]
   },
-  "total": 909
+  "total": 910
 }
