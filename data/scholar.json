@@ -135,7 +135,7 @@
         "cites_id": "12200290515652207140",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=12200290515652207140",
         "serpapi_link": "https://serpapi.com/search.json?cites=12200290515652207140&engine=google_scholar&hl=en",
-        "value": 42
+        "value": 44
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:eq2jaN3J8jMC",
       "publication": "arXiv preprint arXiv:2605.10332, 2026",
@@ -149,7 +149,7 @@
         "cites_id": "16695530953526167886",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16695530953526167886",
         "serpapi_link": "https://serpapi.com/search.json?cites=16695530953526167886&engine=google_scholar&hl=en",
-        "value": 6
+        "value": 7
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:fPk4N6BV_jEC",
       "publication": "IEEE Transactions on Mobile Computing 24 (12), 13309-13321, 2025",
@@ -188,7 +188,7 @@
         "cites_id": "8727976682675339018",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8727976682675339018",
         "serpapi_link": "https://serpapi.com/search.json?cites=8727976682675339018&engine=google_scholar&hl=en",
-        "value": 85
+        "value": 88
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u-x6o8ySG0sC",
       "publication": "Proceedings of the 30th Annual International Conference on Mobile Computing …, 2024",
@@ -202,7 +202,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 540
+        "value": 542
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -216,7 +216,7 @@
         "cites_id": "7941871506997289466",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7941871506997289466",
         "serpapi_link": "https://serpapi.com/search.json?cites=7941871506997289466&engine=google_scholar&hl=en",
-        "value": 64
+        "value": 67
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:uLbwQdceFCQC",
       "publication": "[Hugging Face #1 Paper of the Day] arXiv preprint arXiv:2608.16590, 2026",
@@ -230,7 +230,7 @@
         "cites_id": "10975368475179327351",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=10975368475179327351",
         "serpapi_link": "https://serpapi.com/search.json?cites=10975368475179327351&engine=google_scholar&hl=en",
-        "value": 27
+        "value": 28
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:zA6iFVUQeVQC",
       "publication": "Proceedings of the 2025 Conference on Empirical Methods in Natural Language …, 2025",
@@ -283,19 +283,19 @@
         "year": 2024
       },
       {
-        "citations": 290,
+        "citations": 289,
         "year": 2025
       },
       {
-        "citations": 489,
+        "citations": 502,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 927,
-          "since_2021": 927
+          "all": 939,
+          "since_2021": 939
         }
       },
       {
@@ -312,5 +312,5 @@
       }
     ]
   },
-  "total": 927
+  "total": 939
 }
