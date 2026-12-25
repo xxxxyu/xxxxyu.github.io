@@ -132,13 +132,22 @@ function searchPage(blockStorage = false) {
   return {
     requests,
     open(lang = 'en') { language = lang; ids['search-button'].emit('click'); },
-    result() { return ids['search-results'].children.at(-1)?.children[0]; },
+    results() { return ids['search-results'].children.at(-1)?.children || []; },
+    result() { return this.results()[0]; },
     async reply(index, payload, ok = true) {
       requests[index].resolve({ ok, status: ok ? 200 : 503, json: async () => payload });
       await flush();
     },
   };
 }
+
+test('search shows a post indexed under both Blog and its series only once', async () => {
+  const page = searchPage();
+  const post = { url: '/blog/post/', title: 'Needle' };
+  page.open();
+  await page.reply(0, [post, { ...post }, { url: '/blog/other/', title: 'Needle' }]);
+  assert.deepEqual(page.results().map(item => item.href), ['/blog/post/', '/blog/other/']);
+});
 
 test('search retries temporary errors when local storage is blocked', async () => {
   const page = searchPage(true);

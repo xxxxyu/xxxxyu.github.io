@@ -1,6 +1,7 @@
 +++
 title = "Home"
 template = "index.html"
+# Keep these aliases permanently for external links to the former homepage.
 aliases = ["/academic", "/academic/"]
 +++
 

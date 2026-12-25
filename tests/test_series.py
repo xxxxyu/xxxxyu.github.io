@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -21,8 +22,8 @@ def content_path(path: Path) -> str:
 class PostSeriesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.blog_files = sorted(BLOG_ROOT.rglob("*.md"))
-        cls.front_matter = {path: split_content(path)[0] for path in cls.blog_files}
+        cls.content = {path: split_content(path) for path in sorted(BLOG_ROOT.rglob("*.md"))}
+        cls.front_matter = {path: metadata for path, (metadata, _) in cls.content.items()}
         cls.series_sections = {
             path: metadata
             for path, metadata in cls.front_matter.items()
@@ -32,6 +33,16 @@ class PostSeriesTests(unittest.TestCase):
                 or metadata.get("extra", {}).get("series") is True
             )
         }
+
+    def members(self, section: Path) -> list[Path]:
+        """Default-language posts physically contained in a series."""
+        return [
+            path
+            for path in self.front_matter
+            if path.is_relative_to(section.parent)
+            and not path.name.startswith("_index.")
+            and not path.name.endswith(".zh.md")
+        ]
 
     def test_series_sections_follow_the_section_convention(self) -> None:
         for section, metadata in self.series_sections.items():
@@ -46,16 +57,17 @@ class PostSeriesTests(unittest.TestCase):
                 self.assertTrue(metadata.get("title", "").strip())
                 self.assertIsInstance(metadata.get("description"), str)
                 self.assertTrue(metadata.get("description", "").strip())
+                translated = section.with_name("_index.zh.md")
+                if translated in self.front_matter:
+                    self.assertEqual(
+                        self.front_matter[translated]["extra"].get("reading_list", False),
+                        metadata["extra"].get("reading_list", False),
+                    )
 
     def test_series_members_point_back_to_their_section(self) -> None:
         for section in self.series_sections:
             expected_pointer = content_path(section)
-            members = sorted(
-                path
-                for path in section.parent.rglob("*.md")
-                if not path.name.startswith("_index.")
-                and not path.name.endswith(".zh.md")
-            )
+            members = self.members(section)
             with self.subTest(series=expected_pointer):
                 self.assertTrue(members, f"{expected_pointer} has no member posts")
 
@@ -86,19 +98,38 @@ class PostSeriesTests(unittest.TestCase):
                     "A series member must live below the referenced series directory",
                 )
 
+    def test_translated_reading_lists_preserve_order_and_picks(self) -> None:
+        def entries(page: Path) -> list[tuple[str, bool]]:
+            # Only compare the primary sources. Notes can contain additional links.
+            items = []
+            _, body = self.content[page]
+            for line in body.splitlines():
+                if not line.startswith("- "):
+                    continue
+                title, _, byline = line[2:].partition(" _· ")
+                source = re.search(r"\[\[[^]]+\]\((.+)\)\]_$", byline.rstrip())
+                if not source:
+                    self.fail(f"Missing source in {content_path(page)}: {line}")
+                items.append((source.group(1), title.startswith("**") and title.endswith("**")))
+            self.assertTrue(items, f"No reading list entries in {content_path(page)}")
+            return items
+
+        for section, metadata in self.series_sections.items():
+            if not metadata.get("extra", {}).get("reading_list"):
+                continue
+            for page in self.members(section):
+                with self.subTest(member=content_path(page)):
+                    original = entries(page)
+                    translation = page.with_suffix(".zh.md")
+                    if translation in self.content:
+                        self.assertEqual(entries(translation), original)
+
     def test_series_members_have_unique_weights_and_output_paths(self) -> None:
         all_output_paths: dict[str, Path] = {}
 
         for section in self.series_sections:
             weights: dict[int, Path] = {}
-            members = sorted(
-                path
-                for path in section.parent.rglob("*.md")
-                if not path.name.startswith("_index.")
-                and not path.name.endswith(".zh.md")
-            )
-
-            for member in members:
+            for member in self.members(section):
                 metadata = self.front_matter[member]
                 label = content_path(member)
                 weight = metadata.get("weight")

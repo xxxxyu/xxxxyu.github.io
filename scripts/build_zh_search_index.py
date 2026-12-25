@@ -60,22 +60,26 @@ def build_index(repo_root: Path = REPO_ROOT) -> dict[str, list[dict[str, str]]]:
     content_root = repo_root / "content"
     base_url = config["base_url"].rstrip("/")
     documents = []
-    default_sources = [
-        path for path in sorted(content_root.rglob("*.md"))
-        if not path.name.endswith(".zh.md")
-    ]
-    for default_source in default_sources:
-        metadata, body = split_content(default_source)
-        if not is_searchable(metadata):
+    sources = {path: split_content(path) for path in sorted(content_root.rglob("*.md"))}
+    # Zola skips the whole directory of a draft section, even for members
+    # whose explicit public paths point outside it.
+    draft_sections = {
+        path.parent
+        for path, (metadata, _) in sources.items()
+        if path.name in {"_index.md", "_index.zh.md"} and metadata.get("draft")
+    }
+    for source, (metadata, body) in sources.items():
+        if source.name.endswith(".zh.md") or not is_searchable(metadata):
             continue
-        source = default_source
-        translated_source = default_source.with_name(
-            default_source.name.removesuffix(".md") + ".zh.md"
-        )
-        if translated_source.is_file():
-            translated_metadata, translated_body = split_content(translated_source)
-            if is_searchable(translated_metadata):
-                source, metadata, body = translated_source, translated_metadata, translated_body
+        # A section's own page still follows the usual translation fallback.
+        node = source.parent if source.name == "_index.md" else source
+        if not draft_sections.isdisjoint(node.parents):
+            continue
+        translated_source = source.with_suffix(".zh.md")
+        translation = sources.get(translated_source)
+        if translation and is_searchable(translation[0]):
+            source = translated_source
+            metadata, body = translation
         path = output_path(source, metadata, content_root)
         documents.append(
             {

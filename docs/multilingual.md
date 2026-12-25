@@ -24,7 +24,7 @@ language:
 
 ```toml
 [extra]
-series = "blog/device-setup/_index.md"
+series = "blog/device-setup-series/_index.md"
 ```
 
 Templates resolve that pointer with the page language. For pages with an
@@ -93,11 +93,12 @@ owns font subsetting and coverage checks. `scripts.prepare_assets` owns ordering
 and watching. Keep those responsibilities separate when extending the workflow.
 
 The generator reads Markdown titles, descriptions, and bodies, preferring a
-published Chinese translation and otherwise using the English source. Drafts
-and pages excluded from search are not published in the index. Content added by
-templates, such as data-driven news and paper lists, is outside this source-based
-index. Each content file is parsed once per index build. Results are written by
-atomic replacement only when the JSON changes.
+published Chinese translation and otherwise using the English source. It skips
+drafts and pages excluded from search. A draft section excludes its descendants
+even when posts set explicit output paths. Content added by templates, such as
+data-driven news and paper lists, is outside this source-based index. Each
+content file is parsed once per index build. Results are written by atomic
+replacement only when the JSON changes.
 
 Development uses one asset watcher. Two matching source snapshots, 0.75 seconds
 apart, coalesce rapid saves; invalid partial edits retain the previous index and

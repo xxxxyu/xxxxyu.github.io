@@ -199,6 +199,49 @@
       margin-bottom: 1.1em;
     }
 
+    &--reading-list > ul > li {
+      margin-bottom: var(--sp-2);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+
+      &::marker {
+        color: var(--c-text-muted);
+        font-size: 0.8em;
+      }
+
+      // Blank lines between Markdown entries wrap each title and byline in a p.
+      > p { margin-bottom: 0; }
+
+      &:has(> strong:first-child, > p:first-child > strong:first-child)::marker {
+        content: "✦\00a0\00a0";
+        color: var(--c-highlight);
+        font-family: "Site Symbols", var(--f-prose);
+        font-size: 1em;
+      }
+
+      // Group author and source without preventing long links from wrapping.
+      > em:has(> a),
+      > p > em:has(> a) {
+        display: inline-block;
+        max-width: 100%;
+        color: var(--c-text-muted);
+        font-size: var(--ui-small-copy-size);
+        font-style: normal;
+      }
+
+      > ul {
+        list-style: none;
+        margin-bottom: 0;
+        border-left: 2px solid var(--c-border);
+        padding-left: var(--sp-3);
+        color: var(--c-text-muted);
+        font-size: var(--ui-small-copy-size);
+        word-break: normal;
+        text-wrap: pretty;
+      }
+    }
+
     h2 {
       margin-top: 2.2em;
       font-size: var(--ui-section-title-size);

@@ -58,6 +58,25 @@ class SearchIndexTests(unittest.TestCase):
         paths = {item['path'] for item in search.build_index(self.root)['documents']}
         self.assertEqual(paths, {"/zh/", "/zh/about/", "/zh/custom-location/"})
 
+    def test_draft_section_excludes_descendants_even_with_public_paths(self) -> None:
+        self.page("blog/_index.md")
+        self.page("blog/drafts/_index.md", "draft = true")
+        self.page("blog/drafts/_index.zh.md")
+        self.page("blog/drafts/01/_index.md")
+        self.page("blog/drafts/01/post/index.md", 'path = "blog/post"')
+        self.page("blog/drafts/01/post/index.zh.md", 'path = "zh/blog/post"')
+        self.page("blog/live/index.md")
+
+        def paths() -> set[str]:
+            return {item["path"] for item in search.build_index(self.root)["documents"]}
+
+        self.assertEqual(paths(), {"/blog/", "/blog/live/"})
+        self.page("blog/drafts/_index.md")
+        self.page("blog/drafts/_index.zh.md", "draft = true")
+        self.assertEqual(paths(), {"/blog/", "/blog/live/", "/blog/drafts/"})
+        self.page("blog/drafts/_index.zh.md")
+        self.assertIn("/zh/blog/post/", paths())
+
     def test_cold_generation_no_op_writes_and_content_edits(self) -> None:
         self.page("post.md")
         source = self.page("post.zh.md", 'title = "标题"', "甲乙")

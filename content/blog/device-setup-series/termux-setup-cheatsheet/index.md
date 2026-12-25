@@ -7,7 +7,7 @@ path = "blog/termux-setup-cheatsheet"
 weight = 30
 
 [extra]
-series = "blog/device-setup/_index.md"
+series = "blog/device-setup-series/_index.md"
 
 [taxonomies]
 tags = ["Development", "Android", "Edge Device"]

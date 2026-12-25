@@ -7,7 +7,7 @@ path = "blog/pi-setup-cheatsheet"
 weight = 10
 
 [extra]
-series = "blog/device-setup/_index.md"
+series = "blog/device-setup-series/_index.md"
 
 [taxonomies]
 tags = ["Development", "Linux", "Edge Device"]

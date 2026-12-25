@@ -182,7 +182,7 @@ blog-post-layout{% if not has_footnotes %} blog-post-layout--no-footnotes{% endi
   </details>
   {% endif %}
 
-  <div class="blog-post__content">
+  <div class="blog-post__content{% if series.extra.reading_list | default(value=false) %} blog-post__content--reading-list{% endif %}">
     {{ page.content | safe }}
   </div>
 

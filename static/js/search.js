@@ -33,8 +33,10 @@
       })
       .then((idx) => {
         const storedDocs = Array.isArray(idx) ? idx : (idx.documents || Object.values(idx.documentStore.docs));
-        const loadedDocs = storedDocs.map((d) => ({
-          id: d.id || d.url,
+        // Zola can index a post under both its transparent series and the Blog.
+        const byUrl = new Map(storedDocs.map(d => [d.id || d.url, d]));
+        const loadedDocs = Array.from(byUrl, ([id, d]) => ({
+          id,
           title: d.title || '',
           description: d.description || '',
           body: d.body || '',

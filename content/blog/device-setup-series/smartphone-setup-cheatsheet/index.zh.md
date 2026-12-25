@@ -7,7 +7,7 @@ path = "zh/blog/smartphone-setup-cheatsheet"
 weight = 20
 
 [extra]
-series = "blog/device-setup/_index.md"
+series = "blog/device-setup-series/_index.md"
 ai_translation_source = "en"
 ai_translation_harness = "Codex"
 ai_translation_model = "GPT-5.6-Sol"
