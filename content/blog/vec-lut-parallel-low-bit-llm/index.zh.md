@@ -41,11 +41,11 @@ ai_translation_effort = ""
 
 量化 LLM 推理中的一项主要开销是**混合精度通用矩阵乘法（mixed-precision general matrix multiplication, mpGeMM）**，例如用 1.58 比特权重乘以 INT8 或 FP16 激活值。通用 CPU 和许多边缘加速器并不原生支持这类混合精度运算，因此推理框架通常需要反量化或定制内核[^8]。
 
-{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/lut-based-inference.png", dimmable=true, caption="基于 LUT 的 mpGeMM 在量化 Transformer 层中以查表取代反量化和乘法。") }}
+{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/lut-based-inference.png", alt="在 Transformer 的量化投影层中，先用激活值预计算求和表，再用三值权重查表并累加所选的表项。", dimmable=true, caption="基于 LUT 的 mpGeMM 在量化 Transformer 层中以查表取代反量化和乘法。") }}
 
 基于 LUT 的推理首先将权重矩阵拆成若干小组。低比特权重只有很少的可能模式：四个三值权重仅有 `3^4 = 81` 种组合。对于给定的激活向量，内核可以**预先计算**每一种“权重模式 × 激活值”的结果，并将其存入表中。运行时，打包后的权重组会成为这张表的**索引**，内核因而可以在内层循环中跳过反量化和乘法，转而累加查表所得的值。
 
-{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/lut-example.png", max_width="60%", dimmable=true, caption="一个具体的 LUT 示例：将三值权重组作为查表索引，计算 o = w × v。") }}
+{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/lut-example.png", alt="对于激活向量 (a, b, c, d)，三值权重组 (−1, −1, −1, 1) 查到的预计算结果为 −a − b − c + d。", max_width="60%", dimmable=true, caption="一个具体的 LUT 示例：将三值权重组作为查表索引，计算 o = w × v。") }}
 
 ---
 
@@ -77,7 +77,7 @@ ai_translation_effort = ""
 
 Vec-LUT 将查表单位从标量变为向量。它不再为每个 token 建一张表，而是为所有并行 token 构建一张**统一的表**。表中的每个条目不再存储单个标量结果，而是存储一个结果*向量*，其中每项对应一个 token。这样，一个权重索引就能触发一次 `1→N` 查表，取回整个 token 组的结果。
 
-{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/scalar-vs-vector-lut.png", dimmable=true, caption="Vec-LUT：将按 token 执行的 1→1 查表转化为一次跨 token 的 1→N 查表。") }}
+{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/scalar-vs-vector-lut.png", alt="标量表对每个 token 重复查表，向量表用同一个权重索引查一次就能取出 N 个 token 的结果。", dimmable=true, caption="Vec-LUT：将按 token 执行的 1→1 查表转化为一次跨 token 的 1→N 查表。") }}
 
 由此产生的访问模式有三个优点：
 
@@ -110,7 +110,7 @@ Vec-LUT 将查表单位从标量变为向量。它不再为每个 token 建一�
 - **连续批处理：** 在一台 8 核、每小时 **0.50 美元**的 AWS Graviton 3 服务器上，Vec-LUT `I2` 面对 32 个并行请求时，以 **273.5 tokens/s** 的速度服务 Falcon3 1B，比 llama.cpp `TQ2_0` 快 **1.4 倍**。
 - **能效：** 相比 llama.cpp，每焦耳生成的 token 数至多提高 **2.1 倍**；相比 T-MAC，至多提高 **1.8 倍**。
 
-{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/eval-prefill.png", max_width="80%", dimmable=true, caption="不同模型、设备和线程数下的端到端预填充性能对比。") }}
+{{ image(src="/img/blog/vec-lut-parallel-low-bit-llm/eval-prefill.png", alt="上下两组柱状图分别比较三个模型在五种 CPU 上的单线程和多线程预填充吞吐量，输入长度为 128、256 和 512 个 token。", max_width="80%", dimmable=true, caption="不同模型、设备和线程数下的端到端预填充性能对比。") }}
 
 ---
 

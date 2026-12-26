@@ -58,7 +58,7 @@ The architecture is ready for all of this: one prefill, two experts reading one 
 
 OxyGen's answer is to make the KV cache a first-class shared resource, managed by one cache manager across tasks and time, with one mechanism for each of the gaps above.
 
-{{ image(src="/img/blog/oxygen-mot-vla-inference/teaser.png", dimmable=true, caption="OxyGen overview: concurrent action and language generation from one shared prefix, with unified KV cache management replacing isolated per-task caches.") }}
+{{ image(src="/img/blog/oxygen-mot-vla-inference/teaser.png", alt="OxyGen shares one KV cache across action and language generation and batches work across successive robot control frames.", dimmable=true, caption="OxyGen overview: concurrent action and language generation from one shared prefix, with unified KV cache management replacing isolated per-task caches.") }}
 
 **Cross-task KV sharing.** Each frame, the backbone prefills the new observation once. The manager fans the resulting cache out to the action expert as a read-only view, and to a freshly initialized language request that starts its autoregressive suffix from the same prefix. The duplicate prefill simply disappears, which is why the gain is largest exactly when language outputs are short.
 
@@ -72,11 +72,11 @@ The budget `k` caps how far each request advances per frame; anything unfinished
 
 We evaluated π<sub>0.5</sub> across LIBERO[^11], DROID[^12], and ALOHA[^13] configurations on an RTX 4090 and a Jetson AGX Thor, one new observation and one new language request per frame, sweeping `N` and `k`.
 
-{{ image(src="/img/blog/oxygen-mot-vla-inference/tradeoff-pi05-libero.png", dimmable=true, caption="Action frequency vs. language throughput on the LIBERO configuration. Baselines trade one axis for the other as N grows; OxyGen pushes the frontier out by up to 3.7×.") }}
+{{ image(src="/img/blog/oxygen-mot-vla-inference/tradeoff-pi05-libero.png", alt="The action frequency and language throughput curves show gains of 3.7× on the RTX 4090 and 3.3× on Jetson AGX Thor at the marked operating points.", dimmable=true, caption="Action frequency vs. language throughput on the LIBERO configuration. Baselines trade one axis for the other as N grows; OxyGen pushes the frontier out by up to 3.7×.") }}
 
 The tradeoff plot is the headline: every isolated-execution curve has to give up action frequency to buy language throughput (or vice versa) as the language workload grows. OxyGen expands the frontier instead, improving **both axes by 1.2–3.7×**. Beyond the one-request-per-frame default, we swept arrival patterns (uniform bursts, Poisson arrivals, random request lengths), and the picture is the same; naive MPS parallelization, by comparison, buys very little.
 
-{{ image(src="/img/blog/oxygen-mot-vla-inference/ablation-pi05-libero.png", dimmable=true, caption="Ablation on LIBERO: KV sharing lifts every operating point; cross-frame batching holds action frequency flat as decoding grows long.") }}
+{{ image(src="/img/blog/oxygen-mot-vla-inference/ablation-pi05-libero.png", alt="As language decoding increases from 5 to 30 steps, batching keeps action frequency near 58 Hz on the RTX 4090 and 26 Hz on Jetson AGX Thor.", dimmable=true, caption="Ablation on LIBERO: KV sharing lifts every operating point; cross-frame batching holds action frequency flat as decoding grows long.") }}
 
 The ablation separates the two mechanisms. KV sharing alone (`Ours w/o Batching`) cuts mean end-to-end latency from 200.3 to 145.4 ms at `N=5` (a **1.38×** speedup) and shaves 25.5–36.4% off profiled inference latency across `N=1–5`. Cross-frame batching then takes over as outputs lengthen: with both enabled at `k = 5`, action frequency stays near **60 Hz** on the RTX 4090 and **27 Hz** on the Jetson even at `N=30`, while the baseline degrades 2.6×.
 

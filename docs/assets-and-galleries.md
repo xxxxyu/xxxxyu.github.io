@@ -45,6 +45,12 @@ The poster should be a web-sized frame from the same video. Both Markdown
 images and the `image` shortcode use lazy loading and asynchronous decoding;
 the profile photo and the first Outside cover retain their eager loading.
 
+For PNGs under `/img/blog/`, the `image` shortcode reads the intrinsic dimensions
+to reserve space before loading. Zola generates a 720 px WebP for images wider
+than 960 px and a second 1440 px version above 1600 px. The browser selects a
+candidate by display width and pixel density. Keep linking the original PNG in
+posts and social previews. Zola owns `static/processed_images/`, which Git ignores.
+
 `static/js/blog-video.js` owns automatic playback and is included only on posts
 with videos. Article navigation stays in `blog-post.js`. Run
 `node --test tests/js/*.test.cjs` after changing playback or search behavior.

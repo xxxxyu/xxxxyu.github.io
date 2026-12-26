@@ -5,6 +5,17 @@ published by Zola.
 
 ## Site features
 
+- [ ] Optional — evaluate a mainland China mirror for KaTeX and Mermaid if
+  readers report slow or missing formulas or diagrams. Keep jsDelivr as the
+  current source in `templates/blog-page.html`.
+  - [x] Test [npmmirror](https://github.com/cnpm/cnpmcore) with KaTeX 0.16.11
+    and Mermaid 11.17.2 on both language versions of the VLA review and
+    GPTQv2 posts. The files matched the tested jsDelivr versions and rendered
+    in Chromium with the existing KaTeX integrity checks.
+  - [ ] Before switching, compare availability and load times from mainland
+    and overseas networks. Recheck the exact versions, integrity hashes,
+    cross-origin font requests and fallback behavior.
+
 - [x] Add first-class post series, using [tabi's series
   design](https://welpo.github.io/tabi/blog/series/) as a reference.
   - [x] Define a small front-matter/section convention for series membership

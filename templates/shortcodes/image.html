@@ -3,8 +3,29 @@
 {% if not src is starting_with("/") and not src is starting_with("http") %}
   {% set img_path = get_url(path=page.colocated_path ~ src) %}
 {% endif %}
+{% set responsive = false %}
+{% if src is starting_with("/img/blog/") and src is ending_with(".png") %}
+  {% set meta = get_image_metadata(path=src) %}
+  {% if not width and not height %}
+    {% set width = meta.width %}
+    {% set height = meta.height %}
+  {% endif %}
+  {% if meta.width > 960 %}
+    {% set small = resize_image(path=src, width=720, op="fit_width", format="webp", quality=94) %}
+    {% if meta.width > 1600 %}
+      {% set medium = resize_image(path=src, width=1440, op="fit_width", format="webp", quality=94) %}
+    {% endif %}
+    {% set responsive = true %}
+  {% endif %}
+{% endif %}
 <figure class="media-figure{% if full_width | default(value=false) %} full-width{% endif %}"{% if max_width %} style="max-width: {{ max_width }};"{% endif %}>
+  {% if responsive %}
+  <picture>
+    <source type="image/webp" sizes="auto, (max-width: 740px) 100vw, 700px"
+            srcset="{{ small.url | safe }} 720w, {% if medium %}{{ medium.url | safe }} 1440w, {% endif %}{{ img_path }} {{ meta.width }}w">
+  {% endif %}
   <img src="{{ img_path }}" alt="{{ alt | default(value='') }}" class="media-figure__image{% if dimmable | default(value=false) %} dimmable-image{% endif %}{% if invertible | default(value=false) %} invertible-image{% endif %}" loading="{{ loading | default(value='lazy') }}" decoding="async"{% if width %} width="{{ width }}"{% endif %}{% if height %} height="{{ height }}"{% endif %}>
+  {% if responsive %}</picture>{% endif %}
   {% if caption %}
   <figcaption class="media-figure__caption">{{ caption }}</figcaption>
   {% endif %}

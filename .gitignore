@@ -17,4 +17,5 @@ static/img/**/originals/
 static/img/**/*-original.*
 
 static/fonts/generated/
+static/processed_images/
 static/search_index.zh.json

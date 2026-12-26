@@ -62,7 +62,7 @@ ai_translation_effort = ""
 
 OxyGen 的答案是让 KV cache 成为一等公民：由同一个 cache manager 跨任务、跨时间统一管理，前述两个缺口，各由一个机制来填补。
 
-{{ image(src="/img/blog/oxygen-mot-vla-inference/teaser.png", dimmable=true, caption="OxyGen 总览：从一个共享 prefix 同时进行动作与语言生成，用统一的 KV cache 管理取代各任务独立的 cache。") }}
+{{ image(src="/img/blog/oxygen-mot-vla-inference/teaser.png", alt="OxyGen 让动作和语言生成共用一份 KV 缓存，并将相邻控制帧的计算合并成批。", dimmable=true, caption="OxyGen 总览：从一个共享 prefix 同时进行动作与语言生成，用统一的 KV cache 管理取代各任务独立的 cache。") }}
 
 **跨任务 KV 共享。** 每个周期，backbone 只对新观测做一次 prefill。manager 将得到的 cache 以只读视图的形式分发给动作 expert，同时用同一份 prefix 初始化一个全新的语言请求，让它从这份 prefix 出发继续自回归解码。重复的 prefill 就此消失，这也解释了为什么语言输出越短，这项优化的收益越显著。
 
@@ -76,11 +76,11 @@ OxyGen 的答案是让 KV cache 成为一等公民：由同一个 cache manager 
 
 我们在 RTX 4090 和 Jetson AGX Thor 上，按 LIBERO[^11]、DROID[^12]、ALOHA[^13] 三种配置评测 π<sub>0.5</sub>：每个周期新增一个观测和一个语言请求，扫描 `N` 与 `k`。
 
-{{ image(src="/img/blog/oxygen-mot-vla-inference/tradeoff-pi05-libero.png", dimmable=true, caption="LIBERO 配置下的动作频率与语言吞吐。基线随 N 增长只能以一轴换另一轴；OxyGen 将整个边界向外推，最多 3.7×。") }}
+{{ image(src="/img/blog/oxygen-mot-vla-inference/tradeoff-pi05-libero.png", alt="横轴为动作频率，纵轴为语言吞吐量。箭头标出的工作点在 RTX 4090 和 Jetson AGX Thor 上分别提升 3.7 倍和 3.3 倍。", dimmable=true, caption="LIBERO 配置下的动作频率与语言吞吐。基线随 N 增长只能以一轴换另一轴；OxyGen 将整个边界向外推，最多 3.7×。") }}
 
 这张 tradeoff 图是全部结果的核心：随着语言负载变大，每条 isolated execution 曲线都只能以动作频率换取语言吞吐（或反过来）；OxyGen 则将边界整体外推，两个维度同时改善 **1.2–3.7×**。在默认的"每周期一个请求"之外，我们还测试了均匀突发、Poisson、随机长度等请求到达模式，结论一致；作为对照，朴素的 MPS 并行收效甚微。
 
-{{ image(src="/img/blog/oxygen-mot-vla-inference/ablation-pi05-libero.png", dimmable=true, caption="LIBERO 上的消融：KV sharing 抬升所有工作点；随着解码变长，跨周期 batching 将动作频率拉成一条平线。") }}
+{{ image(src="/img/blog/oxygen-mot-vla-inference/ablation-pi05-libero.png", alt="语言解码从 5 步增加到 30 步时，启用批处理后的动作频率在 RTX 4090 上保持在约 58 Hz，在 Jetson AGX Thor 上约为 26 Hz。", dimmable=true, caption="LIBERO 上的消融：KV sharing 抬升所有工作点；随着解码变长，跨周期 batching 将动作频率拉成一条平线。") }}
 
 消融实验把两个机制的贡献分开。单独的 KV sharing（`Ours w/o Batching`）在 `N=5` 时将平均端到端延迟从 200.3 ms 降到 145.4 ms（**1.38×**），并在 `N=1–5` 区间削减 25.5–36.4% 的推理延迟。输出变长后，由跨周期 batching 接管：`k = 5` 且两个机制全部启用时，即便 `N=30`，RTX 4090 上的动作频率仍保持在 **60 Hz** 附近、Jetson 上 **27 Hz**，而基线劣化 2.6×。
 
