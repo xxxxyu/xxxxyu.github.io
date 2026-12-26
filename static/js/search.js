@@ -6,6 +6,8 @@
   const input = document.getElementById('search-input');
   const closeBtn = document.getElementById('search-close');
   const resultsEl = document.getElementById('search-results');
+  const status = document.getElementById('search-status');
+  const retry = document.getElementById('search-retry');
 
   const MAX_RESULTS = 8;
   const SNIPPET_LEN = 140;
@@ -13,17 +15,19 @@
   let docs = null;
   let docsPromise = null;
   let docsLanguage = null;
-  let lastFocused = null;
+  let debounceTimer;
   let activeIndex = -1;
   let currentItems = [];
 
   function loadDocs() {
-    let preferredLang;
-    try { preferredLang = localStorage.getItem('site-language'); } catch (_) {}
+    let preferredLang = document.documentElement.dataset.siteLanguage;
+    if (!preferredLang) {
+      try { preferredLang = localStorage.getItem('site-language'); } catch (_) {}
+    }
     const lang = preferredLang === 'zh' || preferredLang === 'en'
       ? preferredLang
       : (document.documentElement.lang || 'en');
-    if (docsPromise && docsLanguage === lang) return docsPromise;
+    if (docsPromise && docsLanguage === lang) return;
     docsLanguage = lang;
     docs = null;
     const request = fetch('/search_index.' + lang + '.json')
@@ -45,19 +49,20 @@
           bodyLower: (d.body || '').toLowerCase(),
         }));
         // Only the latest request may update the active document collection.
-        if (docsPromise === request) docs = loadedDocs;
-        return loadedDocs;
+        if (docsPromise === request) {
+          docs = loadedDocs;
+          render();
+        }
       })
       .catch((err) => {
         console.error('Failed to load search index', err);
         if (docsPromise === request) {
-          docs = [];
-          docsPromise = null; // A later open retries temporary network failures.
+          docs = null;
+          docsPromise = null; // Retrying or reopening starts a fresh request.
+          render();
         }
-        return [];
       });
     docsPromise = request;
-    return request;
   }
 
   function escapeHtml(s) {
@@ -117,13 +122,27 @@
     return s;
   }
 
-  function render(query) {
-    const q = query.trim().toLowerCase();
+  function clearResults() {
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'false');
     resultsEl.innerHTML = '';
     activeIndex = -1;
     currentItems = [];
+    status.textContent = '';
+    retry.hidden = true;
+  }
 
-    if (!q || !docs) return;
+  function render() {
+    if (!modal.open) return;
+    clearResults();
+    const copy = window.siteI18n[docsLanguage];
+    if (!docs) {
+      status.textContent = docsPromise ? copy.search_loading : copy.search_error;
+      retry.hidden = Boolean(docsPromise);
+      return;
+    }
+    const q = input.value.trim().toLowerCase();
+    if (!q) return;
 
     const terms = q.split(/\s+/).filter(Boolean);
     const matches = docs
@@ -133,9 +152,7 @@
       .slice(0, MAX_RESULTS);
 
     if (!matches.length) {
-      const emptyLabel = modal.dataset.emptyLabel || 'No results found.';
-      resultsEl.innerHTML =
-        '<div class="search-modal__empty">' + escapeHtml(emptyLabel) + '</div>';
+      status.textContent = copy.search_empty;
       return;
     }
 
@@ -146,6 +163,7 @@
       a.href = m.doc.id;
       a.setAttribute('role', 'option');
       a.id = 'search-result-' + i;
+      a.tabIndex = -1;
       a.innerHTML =
         '<span class="search-modal__title">' +
         highlight(m.doc.title, terms) +
@@ -157,6 +175,7 @@
       currentItems.push(a);
     });
     resultsEl.appendChild(frag);
+    input.setAttribute('aria-expanded', 'true');
     setActive(0);
   }
 
@@ -173,33 +192,54 @@
     el.scrollIntoView({ block: 'nearest' });
   }
 
+  function refresh() {
+    loadDocs();
+    render();
+  }
+
   function open() {
-    lastFocused = document.activeElement;
-    modal.hidden = false;
+    modal.showModal();
     document.body.classList.add('search-open');
-    loadDocs().then(() => {
-      if (input.value) render(input.value);
-    });
-    requestAnimationFrame(() => input.focus());
+    refresh();
+    input.focus();
   }
 
   function close() {
-    modal.hidden = true;
+    clearTimeout(debounceTimer);
+    modal.close();
     document.body.classList.remove('search-open');
     input.value = '';
-    resultsEl.innerHTML = '';
-    activeIndex = -1;
-    currentItems = [];
-    if (lastFocused && lastFocused.focus) lastFocused.focus();
+    clearResults();
   }
 
-  let debounceTimer;
+  retry.addEventListener('click', () => {
+    input.focus();
+    refresh();
+  });
+  modal.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    close();
+  });
+  modal.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const last = retry.hidden ? closeBtn : retry;
+    if (event.shiftKey && document.activeElement === input) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      input.focus();
+    }
+  });
+
   input.addEventListener('input', () => {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => render(input.value), 80);
+    if (docs) clearResults();
+    debounceTimer = setTimeout(render, 80);
   });
 
   input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive(activeIndex + 1);
@@ -223,14 +263,16 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
     const isMac = /mac/i.test(navigator.platform);
     const meta = isMac ? e.metaKey : e.ctrlKey;
     if (meta && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      modal.hidden ? open() : close();
-    } else if (e.key === 'Escape' && !modal.hidden) {
+      modal.open ? close() : open();
+    } else if (e.key === 'Escape' && modal.open) {
+      e.preventDefault();
       close();
-    } else if (e.key === '/' && modal.hidden) {
+    } else if (e.key === '/' && !modal.open) {
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
         e.preventDefault();

@@ -17,7 +17,7 @@ function events(properties = {}) {
       if (!listeners.has(name)) listeners.set(name, []);
       listeners.get(name).push(listener);
     },
-    emit(name) { (listeners.get(name) || []).forEach(listener => listener()); },
+    emit(name, event) { (listeners.get(name) || []).forEach(listener => listener(event)); },
   });
 }
 function run(name, context) {
@@ -110,27 +110,33 @@ function searchPage(blockStorage = false) {
     return events({
       children: [], dataset: {}, classList: { add() {}, remove() {} },
       appendChild(child) { this.children.push(child); },
-      setAttribute() {}, removeAttribute() {}, scrollIntoView() {}, focus() {},
+      setAttribute(name, value) { this[name] = value; },
+      removeAttribute(name) { delete this[name]; },
+      scrollIntoView() {},
+      focus() { document.activeElement = this; },
+      showModal() { this.open = true; },
+      close() { this.open = false; },
     });
   }
-  const ids = Object.fromEntries(['search-button', 'search-modal', 'search-input', 'search-close', 'search-results'].map(id => [id, element()]));
+  const ids = Object.fromEntries(['search-button', 'search-modal', 'search-input', 'search-close',
+    'search-results', 'search-status', 'search-retry'].map(id => [id, element()]));
   ids['search-input'].value = 'needle';
-  ids['search-modal'].dataset.emptyLabel = 'Empty';
+  const copy = { search_empty: 'Empty', search_loading: 'Loading', search_error: 'Failed' };
   const requests = [];
   let language = 'en';
   const document = events({
-    documentElement: { lang: 'en' }, body: element(), activeElement: element(),
+    documentElement: { lang: 'en', dataset: {} }, body: element(), activeElement: element(),
     getElementById: id => ids[id], createElement: element, createDocumentFragment: element,
   });
   run('search.js', {
-    document, window: { location: {} }, navigator: { platform: 'Linux' },
+    document, window: { location: {}, siteI18n: { en: copy, zh: copy } }, navigator: { platform: 'Linux' },
     localStorage: { getItem() { if (blockStorage) throw new Error('Blocked'); return language; } },
     fetch(url) { const request = deferred(); requests.push({ url, ...request }); return request.promise; },
     requestAnimationFrame: callback => callback(), setTimeout, clearTimeout,
     console: { error() {} },
   });
   return {
-    requests,
+    requests, ids, document,
     open(lang = 'en') { language = lang; ids['search-button'].emit('click'); },
     results() { return ids['search-results'].children.at(-1)?.children || []; },
     result() { return this.results()[0]; },
@@ -157,6 +163,56 @@ test('search retries temporary errors when local storage is blocked', async () =
   await page.reply(1, [{ url: '/paper/', title: 'Needle paper' }]);
   assert.equal(page.requests.length, 2);
   assert.equal(page.result().href, '/paper/');
+});
+
+test('search uses the active interface language and reuses a completed prefetch', async () => {
+  const page = searchPage(true);
+  page.document.documentElement.dataset.siteLanguage = 'zh';
+  page.ids['search-button'].emit('mouseenter');
+  assert.equal(page.requests[0].url, '/search_index.zh.json');
+  await page.reply(0, { documents: [{ id: '/zh/post/', title: 'Needle' }] });
+  assert.equal(page.result(), undefined);
+  page.open();
+  assert.equal(page.requests.length, 1);
+  assert.equal(page.result().href, '/zh/post/');
+});
+
+test('search distinguishes a failed index from no matches and retries in place', async () => {
+  const page = searchPage();
+  const status = page.ids['search-status'];
+  const retry = page.ids['search-retry'];
+  page.open();
+  assert.equal(status.textContent, 'Loading');
+  await page.reply(0, null, false);
+  assert.equal(status.textContent, 'Failed');
+  assert.equal(retry.hidden, false);
+  retry.emit('click');
+  assert.equal(retry.hidden, true);
+  assert.equal(page.document.activeElement, page.ids['search-input']);
+  await page.reply(1, []);
+  assert.equal(status.textContent, 'Empty');
+});
+
+test('search removes stale selection, wraps focus and ignores late results after close', async () => {
+  const page = searchPage();
+  const input = page.ids['search-input'];
+  const modal = page.ids['search-modal'];
+  page.open();
+  await page.reply(0, [{ url: '/post/', title: 'Needle' }]);
+  assert.equal(input['aria-activedescendant'], 'search-result-0');
+  input.value = '';
+  input.emit('input');
+  assert.equal(input['aria-activedescendant'], undefined);
+  assert.equal(input['aria-expanded'], 'false');
+  modal.emit('keydown', { key: 'Tab', shiftKey: true, preventDefault() {} });
+  assert.equal(page.document.activeElement, page.ids['search-close']);
+  modal.emit('keydown', { key: 'Tab', preventDefault() {} });
+  assert.equal(page.document.activeElement, input);
+  page.open('zh');
+  page.ids['search-close'].emit('click');
+  await page.reply(1, null, false);
+  assert.equal(page.ids['search-status'].textContent, '');
+  assert.equal(page.ids['search-retry'].hidden, true);
 });
 
 test('older same-language requests cannot replace or invalidate current results', async () => {

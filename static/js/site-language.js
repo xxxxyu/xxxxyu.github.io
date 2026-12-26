@@ -12,6 +12,12 @@
     }
   }
 
+  function pageLanguage() {
+    // GitHub Pages uses a single error document for both URL trees.
+    return document.documentElement.hasAttribute('data-not-found') && location.pathname.startsWith('/zh/')
+      ? 'zh' : document.documentElement.lang;
+  }
+
   function alternateHref(language) {
     var alternate = document.querySelector('link[rel="alternate"][hreflang="' + language + '"]');
     if (!alternate) return null;
@@ -23,6 +29,7 @@
   function apply(language) {
     var copy = messages[language];
     document.documentElement.setAttribute('data-site-language', language);
+    if (document.documentElement.hasAttribute('data-not-found')) document.documentElement.lang = language;
     document.querySelectorAll('[data-i18n-text]').forEach(function(element) {
       element.textContent = copy[element.getAttribute('data-i18n-text')];
     });
@@ -35,9 +42,6 @@
     });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function(element) {
       element.placeholder = copy[element.getAttribute('data-i18n-placeholder')];
-    });
-    document.querySelectorAll('[data-i18n-empty]').forEach(function(element) {
-      element.setAttribute('data-empty-label', copy[element.getAttribute('data-i18n-empty')]);
     });
     document.querySelectorAll('[data-href-en][data-href-zh]').forEach(function(element) {
       element.href = element.getAttribute('data-href-' + language);
@@ -68,7 +72,7 @@
 
   switcher.addEventListener('click', function(event) {
     event.preventDefault();
-    var current = storedLanguage() || document.documentElement.lang;
+    var current = document.documentElement.dataset.siteLanguage || pageLanguage();
     var target = current === 'zh' ? 'en' : 'zh';
     try {
       localStorage.setItem('site-language', target);
@@ -95,5 +99,5 @@
     });
   });
 
-  apply(storedLanguage() || document.documentElement.lang);
+  apply(storedLanguage() || pageLanguage());
 })();

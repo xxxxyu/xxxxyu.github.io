@@ -82,6 +82,7 @@
   {% block head_extra %}{% endblock head_extra %}
 </head>
 <body>
+  {% set current_path = current_path | default(value="") %}
   <nav class="nav">
     <div class="nav__inner">
       <a class="nav__brand" data-i18n-text="author_name" data-href-en="/" data-href-zh="/zh/" href="{% if lang == "zh" %}/zh/{% else %}/{% endif %}">{{ trans(key="author_name", lang=lang) }}</a>
@@ -94,9 +95,9 @@
           <li><a class="nav__link{% if current_path is containing("/outside") %} nav__link--active{% endif %}" data-i18n-text="nav_outside" data-href-en="/outside/" data-href-zh="/zh/outside/" href="{% if lang == "zh" %}/zh/outside/{% else %}/outside/{% endif %}">{{ trans(key="nav_outside", lang=lang) }}</a></li>
         </ul>
         <div class="nav__icons">
-          <a class="language-switch" id="language-switch" href="{{ current_url }}" hreflang="{% if lang == "zh" %}en{% else %}zh{% endif %}" lang="{% if lang == "zh" %}en{% else %}zh{% endif %}" aria-label="{{ trans(key="language_switch", lang=lang) }}" title="{{ trans(key="language_switch", lang=lang) }}">{% if lang == "zh" %}EN{% else %}中{% endif %}</a>
+          <a class="language-switch" id="language-switch" href="{% if current_url %}{{ current_url }}{% else %}/{% endif %}" hreflang="{% if lang == "zh" %}en{% else %}zh{% endif %}" lang="{% if lang == "zh" %}en{% else %}zh{% endif %}" aria-label="{{ trans(key="language_switch", lang=lang) }}" title="{{ trans(key="language_switch", lang=lang) }}">{% if lang == "zh" %}EN{% else %}中{% endif %}</a>
           {% if config.build_search_index or lang == "zh" %}
-          <button class="icon-btn" id="search-button" type="button" data-i18n-aria="search" data-i18n-title="search" data-title-suffix=" (Ctrl/Cmd + K)" aria-label="{{ trans(key="search", lang=lang) }}" title="{{ trans(key="search", lang=lang) }} (Ctrl/Cmd + K)">
+          <button class="icon-btn" id="search-button" type="button" aria-haspopup="dialog" aria-controls="search-modal" data-i18n-aria="search" data-i18n-title="search" data-title-suffix=" (Ctrl/Cmd + K)" aria-label="{{ trans(key="search", lang=lang) }}" title="{{ trans(key="search", lang=lang) }} (Ctrl/Cmd + K)">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -127,20 +128,24 @@
   </main>
 
   {% if config.build_search_index or lang == "zh" %}
-  <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" data-i18n-aria="search" data-i18n-empty="search_empty" aria-label="{{ trans(key="search", lang=lang) }}" data-empty-label="{{ trans(key="search_empty", lang=lang) }}" hidden>
+  <dialog class="search-modal" id="search-modal" data-i18n-aria="search" aria-label="{{ trans(key="search", lang=lang) }}">
     <div class="search-modal__inner" role="document">
       <div class="search-modal__bar">
         <svg class="search-modal__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"/>
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input id="search-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search_placeholder" data-i18n-aria="search" placeholder="{{ trans(key="search_placeholder", lang=lang) }}" aria-label="{{ trans(key="search", lang=lang) }}" aria-controls="search-results" />
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search_placeholder" data-i18n-aria="search" placeholder="{{ trans(key="search_placeholder", lang=lang) }}" aria-label="{{ trans(key="search", lang=lang) }}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" autofocus />
         <button class="search-modal__close" id="search-close" type="button" data-i18n-aria="close" aria-label="{{ trans(key="close", lang=lang) }}">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"/>
             <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
+      </div>
+      <div class="search-modal__feedback">
+        <span id="search-status" role="status"></span>
+        <button type="button" id="search-retry" data-i18n-text="search_retry" hidden>{{ trans(key="search_retry", lang=lang) }}</button>
       </div>
       <div class="search-modal__results" id="search-results" role="listbox" data-i18n-aria="search_results" aria-label="{{ trans(key="search_results", lang=lang) }}"></div>
       <div class="search-modal__hint">
@@ -149,105 +154,33 @@
         <span><kbd>Esc</kbd> <span data-i18n-text="close">{{ trans(key="close", lang=lang) }}</span></span>
       </div>
     </div>
-  </div>
+  </dialog>
   {% endif %}
 
   <footer class="footer">
     <p>&copy; {{ now() | date(format="%Y") }} <span data-i18n-text="author_name">{{ trans(key="author_name", lang=lang) }}</span><span class="bullet-separator" aria-hidden="true"></span><a data-i18n-text="licensing" data-href-en="/licensing/" data-href-zh="/licensing/" data-content-lang-zh="en" href="/licensing/"{% if lang == "zh" %} hreflang="en" lang="en"{% endif %}>{{ trans(key="licensing", lang=lang) }}</a><span class="bullet-separator" aria-hidden="true"></span><a data-i18n-text="analytics" data-href-en="/analytics/" data-href-zh="/zh/analytics/" href="{% if lang == "zh" %}/zh/analytics/{% else %}/analytics/{% endif %}">{{ trans(key="analytics", lang=lang) }}</a><span class="bullet-separator" aria-hidden="true"></span><span data-i18n-text="built_with">{{ trans(key="built_with", lang=lang) }}</span> <a href="https://www.getzola.org" target="_blank" rel="noopener">Zola</a></p>
   </footer>
 
+  {# Both languages expose the same keys to the switcher and search dialog. #}
+  {% set ui_keys = [
+    "author_name", "nav_about", "nav_research", "nav_papers", "nav_blog", "nav_outside",
+    "search", "search_placeholder", "search_results", "search_empty", "search_loading",
+    "search_error", "search_retry", "close", "navigate", "open", "not_found", "back_home",
+    "toc", "contents", "previous", "next", "post_navigation", "updated", "licensing",
+    "analytics", "built_with", "language_switch", "language_switch_exact", "position",
+    "affiliation", "news", "selected_papers", "latest_posts", "see_all", "papers",
+    "archive", "tags", "tagged", "awards", "experiences", "featured", "photography",
+    "notes", "music", "email", "scholar", "cv"
+  ] %}
   <script>
     window.siteI18n = {
-        en: {
-          author_name: {{ trans(key="author_name", lang="en") | json_encode() | safe }},
-          nav_about: {{ trans(key="nav_about", lang="en") | json_encode() | safe }},
-          nav_research: {{ trans(key="nav_research", lang="en") | json_encode() | safe }},
-          nav_papers: {{ trans(key="nav_papers", lang="en") | json_encode() | safe }},
-          nav_blog: {{ trans(key="nav_blog", lang="en") | json_encode() | safe }},
-          nav_outside: {{ trans(key="nav_outside", lang="en") | json_encode() | safe }},
-          search: {{ trans(key="search", lang="en") | json_encode() | safe }},
-          search_placeholder: {{ trans(key="search_placeholder", lang="en") | json_encode() | safe }},
-          search_results: {{ trans(key="search_results", lang="en") | json_encode() | safe }},
-          search_empty: {{ trans(key="search_empty", lang="en") | json_encode() | safe }},
-          close: {{ trans(key="close", lang="en") | json_encode() | safe }},
-          navigate: {{ trans(key="navigate", lang="en") | json_encode() | safe }},
-          open: {{ trans(key="open", lang="en") | json_encode() | safe }},
-          toc: {{ trans(key="toc", lang="en") | json_encode() | safe }},
-          contents: {{ trans(key="contents", lang="en") | json_encode() | safe }},
-          previous: {{ trans(key="previous", lang="en") | json_encode() | safe }},
-          next: {{ trans(key="next", lang="en") | json_encode() | safe }},
-          post_navigation: {{ trans(key="post_navigation", lang="en") | json_encode() | safe }},
-          updated: {{ trans(key="updated", lang="en") | json_encode() | safe }},
-          licensing: {{ trans(key="licensing", lang="en") | json_encode() | safe }},
-          analytics: {{ trans(key="analytics", lang="en") | json_encode() | safe }},
-          built_with: {{ trans(key="built_with", lang="en") | json_encode() | safe }},
-          language_switch: {{ trans(key="language_switch", lang="en") | json_encode() | safe }},
-          language_switch_exact: {{ trans(key="language_switch_exact", lang="en") | json_encode() | safe }},
-          position: {{ trans(key="position", lang="en") | json_encode() | safe }},
-          affiliation: {{ trans(key="affiliation", lang="en") | json_encode() | safe }},
-          news: {{ trans(key="news", lang="en") | json_encode() | safe }},
-          selected_papers: {{ trans(key="selected_papers", lang="en") | json_encode() | safe }},
-          latest_posts: {{ trans(key="latest_posts", lang="en") | json_encode() | safe }},
-          see_all: {{ trans(key="see_all", lang="en") | json_encode() | safe }},
-          papers: {{ trans(key="papers", lang="en") | json_encode() | safe }},
-          archive: {{ trans(key="archive", lang="en") | json_encode() | safe }},
-          tags: {{ trans(key="tags", lang="en") | json_encode() | safe }},
-          tagged: {{ trans(key="tagged", lang="en") | json_encode() | safe }},
-          awards: {{ trans(key="awards", lang="en") | json_encode() | safe }},
-          experiences: {{ trans(key="experiences", lang="en") | json_encode() | safe }},
-          featured: {{ trans(key="featured", lang="en") | json_encode() | safe }},
-          photography: {{ trans(key="photography", lang="en") | json_encode() | safe }},
-          notes: {{ trans(key="notes", lang="en") | json_encode() | safe }},
-          music: {{ trans(key="music", lang="en") | json_encode() | safe }},
-          email: {{ trans(key="email", lang="en") | json_encode() | safe }},
-          scholar: {{ trans(key="scholar", lang="en") | json_encode() | safe }},
-          cv: {{ trans(key="cv", lang="en") | json_encode() | safe }}
-        },
-        zh: {
-          author_name: {{ trans(key="author_name", lang="zh") | json_encode() | safe }},
-          nav_about: {{ trans(key="nav_about", lang="zh") | json_encode() | safe }},
-          nav_research: {{ trans(key="nav_research", lang="zh") | json_encode() | safe }},
-          nav_papers: {{ trans(key="nav_papers", lang="zh") | json_encode() | safe }},
-          nav_blog: {{ trans(key="nav_blog", lang="zh") | json_encode() | safe }},
-          nav_outside: {{ trans(key="nav_outside", lang="zh") | json_encode() | safe }},
-          search: {{ trans(key="search", lang="zh") | json_encode() | safe }},
-          search_placeholder: {{ trans(key="search_placeholder", lang="zh") | json_encode() | safe }},
-          search_results: {{ trans(key="search_results", lang="zh") | json_encode() | safe }},
-          search_empty: {{ trans(key="search_empty", lang="zh") | json_encode() | safe }},
-          close: {{ trans(key="close", lang="zh") | json_encode() | safe }},
-          navigate: {{ trans(key="navigate", lang="zh") | json_encode() | safe }},
-          open: {{ trans(key="open", lang="zh") | json_encode() | safe }},
-          toc: {{ trans(key="toc", lang="zh") | json_encode() | safe }},
-          contents: {{ trans(key="contents", lang="zh") | json_encode() | safe }},
-          previous: {{ trans(key="previous", lang="zh") | json_encode() | safe }},
-          next: {{ trans(key="next", lang="zh") | json_encode() | safe }},
-          post_navigation: {{ trans(key="post_navigation", lang="zh") | json_encode() | safe }},
-          updated: {{ trans(key="updated", lang="zh") | json_encode() | safe }},
-          licensing: {{ trans(key="licensing", lang="zh") | json_encode() | safe }},
-          analytics: {{ trans(key="analytics", lang="zh") | json_encode() | safe }},
-          built_with: {{ trans(key="built_with", lang="zh") | json_encode() | safe }},
-          language_switch: {{ trans(key="language_switch", lang="zh") | json_encode() | safe }},
-          language_switch_exact: {{ trans(key="language_switch_exact", lang="zh") | json_encode() | safe }},
-          position: {{ trans(key="position", lang="zh") | json_encode() | safe }},
-          affiliation: {{ trans(key="affiliation", lang="zh") | json_encode() | safe }},
-          news: {{ trans(key="news", lang="zh") | json_encode() | safe }},
-          selected_papers: {{ trans(key="selected_papers", lang="zh") | json_encode() | safe }},
-          latest_posts: {{ trans(key="latest_posts", lang="zh") | json_encode() | safe }},
-          see_all: {{ trans(key="see_all", lang="zh") | json_encode() | safe }},
-          papers: {{ trans(key="papers", lang="zh") | json_encode() | safe }},
-          archive: {{ trans(key="archive", lang="zh") | json_encode() | safe }},
-          tags: {{ trans(key="tags", lang="zh") | json_encode() | safe }},
-          tagged: {{ trans(key="tagged", lang="zh") | json_encode() | safe }},
-          awards: {{ trans(key="awards", lang="zh") | json_encode() | safe }},
-          experiences: {{ trans(key="experiences", lang="zh") | json_encode() | safe }},
-          featured: {{ trans(key="featured", lang="zh") | json_encode() | safe }},
-          photography: {{ trans(key="photography", lang="zh") | json_encode() | safe }},
-          notes: {{ trans(key="notes", lang="zh") | json_encode() | safe }},
-          music: {{ trans(key="music", lang="zh") | json_encode() | safe }},
-          email: {{ trans(key="email", lang="zh") | json_encode() | safe }},
-          scholar: {{ trans(key="scholar", lang="zh") | json_encode() | safe }},
-          cv: {{ trans(key="cv", lang="zh") | json_encode() | safe }}
-        }
+      {% for locale in ["en", "zh"] %}
+      "{{ locale }}": {
+        {%- for key in ui_keys %}
+        "{{ key }}": {{ trans(key=key, lang=locale) | json_encode() | safe }}{% if not loop.last %},{% endif %}
+        {%- endfor %}
+      }{% if not loop.last %},{% endif %}
+      {% endfor %}
     };
   </script>
   <script defer src="{{ get_url(path='js/site-language.js', cachebust=true) | safe }}"></script>

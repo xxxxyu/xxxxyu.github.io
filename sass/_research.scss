@@ -162,21 +162,11 @@ html[data-theme="dark"] { --research-embodied: #c5a17a; --research-agents: #9bab
   .research-preview__summary { display: none; }
   .research-teaser { grid-template-columns: 1fr 150px; gap: .5rem; strong { font-size: 1.2rem; } }
 }
-@media (max-width: 600px) {
-  .nav__brand { display: none; }
-  .nav__right { width: 100%; justify-content: space-between; }
-}
 @media (max-width: 420px) {
   .research-teaser { grid-template-columns: 1fr 115px; }
   .research-teaser__copy > span:not([class]) { font-size: .85rem; }
   .research-select { gap: .2rem; select { max-width: 145px; } }
   .research-controls .research-reset { margin-left: auto; }
-  // Keep five navigation items and the existing utility controls accessible.
-  .nav__links { gap: .3rem; }
-  .nav__link { font-size: .65rem; }
-  .nav__icons { gap: 0; }
-  .nav .icon-btn { width: 1.5rem; }
-  .nav .language-switch { min-width: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .research-node { transition: none; } }
 

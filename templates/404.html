@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block html_attributes %} data-not-found{% endblock html_attributes %}
+{% block title %}404 — {{ trans(key="not_found", lang=lang) }} · {{ config.title }}{% endblock title %}
+{% block robots %}noindex,follow{% endblock robots %}
+{% block canonical_url %}{{ get_url(path="404.html") }}{% endblock canonical_url %}
+{% block og_url %}{{ get_url(path="404.html") }}{% endblock og_url %}
+{% block content %}
+<header class="page-intro">
+  <p class="page-intro__eyebrow">404</p>
+  <h1 data-i18n-text="not_found">{{ trans(key="not_found", lang=lang) }}</h1>
+</header>
+<p><a data-href-en="/" data-href-zh="/zh/" href="/" data-i18n-text="back_home">{{ trans(key="back_home", lang=lang) }}</a>
+  <span class="bullet-separator" aria-hidden="true"></span>
+  <a data-href-en="/blog/" data-href-zh="/zh/blog/" data-i18n-text="nav_blog" href="/blog/">{{ trans(key="nav_blog", lang=lang) }}</a>
+</p>
+{% endblock content %}

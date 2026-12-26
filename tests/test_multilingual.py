@@ -83,6 +83,18 @@ class MultilingualTests(unittest.TestCase):
         chinese = self.config.get("languages", {}).get("zh", {}).get("translations", {})
         self.assertEqual(set(english), set(chinese))
 
+    def test_language_switcher_covers_template_messages(self) -> None:
+        templates = REPO_ROOT / "templates"
+        base = (templates / "base.html").read_text(encoding="utf-8")
+        catalog = re.search(r"set\s+ui_keys\s*=\s*\[(.*?)\]", base, re.DOTALL)
+        self.assertIsNotNone(catalog)
+        keys = set(re.findall(r'"(\w+)"', catalog.group(1)))
+        self.assertFalse(keys - self.config["translations"].keys())
+        for path in templates.rglob("*.html"):
+            used = set(re.findall(r'data-i18n-[\w-]+="(\w+)"', path.read_text(encoding="utf-8")))
+            with self.subTest(template=path.relative_to(templates)):
+                self.assertFalse(used - keys, "Add missing interface keys to ui_keys in base.html")
+
     def test_ai_translation_metadata_references_the_original_page(self) -> None:
         for page in (CONTENT_ROOT / "blog").rglob("index*.md"):
             metadata = load_front_matter(page)

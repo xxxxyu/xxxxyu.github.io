@@ -70,6 +70,13 @@ exists and otherwise continues to use the default content without clearing the
 preference. Links in the Chinese navigation whose sections are not translated
 yet point to the English section and are marked `lang="en"`.
 
+For interface text that changes in place, add both translations to
+`config.toml` and the shared key to `ui_keys` in `templates/base.html`. Use
+`trans` for the initial HTML and the matching `data-i18n-*` attribute for
+updates. The same catalog supplies the search dialog's loading, error and
+empty states. GitHub Pages serves one `404.html` for both languages. It
+uses the stored preference first, then the requested URL's `/zh/` prefix.
+
 ## Generated language surfaces
 
 Both languages generate an Atom feed. Zola writes the feeds as `/atom.xml` and
