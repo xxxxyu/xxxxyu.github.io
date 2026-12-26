@@ -67,7 +67,18 @@
     &:disabled { cursor: default; opacity: 0.5; }
     &[data-loading] svg { animation: analytics-refresh 1s linear infinite; }
   }
-  &[data-state="loading"] .analytics__results { visibility: hidden; }
+  // The map and metric placeholders are usable before the collector responds.
+  &:not([data-state="ready"]) {
+    .analytics__locations, .analytics__traffic, .analytics__breakdowns, .analytics__lifetime {
+      visibility: hidden;
+    }
+  }
+  &[data-state="error"], &[data-state="unconfigured"] {
+    .analytics__traffic, .analytics__breakdowns, .analytics__lifetime { display: none; }
+  }
+  @media (scripting: none) {
+    &__status, &__controls, &__traffic, &__breakdowns, &__lifetime { display: none; }
+  }
 
   &__overview {
     display: flex;
@@ -99,7 +110,6 @@
 
   &__readership {
     row-gap: var(--sp-2);
-    font-family: var(--f-prose);
     font-size: var(--fs-base);
 
     dd { font-size: 2rem; font-weight: var(--fw-medium); line-height: 1.2; color: var(--c-accent); }

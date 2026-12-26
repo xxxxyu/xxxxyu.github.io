@@ -1,43 +1,53 @@
 import { fetchJSON } from './analytics-request.mjs';
 
+// The async module can start fetching while the inline map is still being parsed.
+const config = document.getElementById('analytics-script').dataset;
+const search = new URLSearchParams(location.search);
+const sites = config.sites.split(' ');
+const site = sites.find(id => id === search.get('site')) || sites[0];
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const localCollector = isLocal && search.get('source') === 'local';
+const endpoint = localCollector ? 'http://127.0.0.1:8787' : config.endpoint;
+const isDemo = isLocal && !localCollector;
+const cacheKey = `site-analytics-v4:${isDemo ? 'demo' : endpoint}:${site}`;
+const dataCache = new Map();
+const SUMMARY_MAX_AGE = 60000;
+const metricDigits = { views: 6, visitors: 6, countries: 3, today: 4 };
+let selectedDays = search.get('days') === '90' ? 90 : 30;
+let lastAttemptAt = 0;
+let controller;
+
+restoreSnapshot();
+const initialRequest = endpoint || isDemo ? startRequest(selectedDays, false) : null;
+// A fast rejection can precede the DOM. load() handles it once the UI is ready.
+initialRequest?.catch(() => {});
+if (document.readyState === 'loading') {
+  await new Promise(resolve => document.addEventListener('readystatechange', resolve, { once: true }));
+}
+
 const root = document.getElementById('analytics');
 const copy = JSON.parse(document.getElementById('analytics-copy').textContent);
 const locale = document.documentElement.lang === 'zh' ? 'zh-CN' : 'en-GB';
 const numbers = new Intl.NumberFormat(locale);
 const regions = new Intl.DisplayNames([locale], { type: 'region' });
 const dates = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const search = new URLSearchParams(location.search);
 const siteLinks = Array.from(root.querySelectorAll('[data-analytics-site]'));
 const defaultSite = siteLinks[0];
-const selectedSite = siteLinks.find(link => link.dataset.analyticsSite === search.get('site')) || defaultSite;
+const selectedSite = siteLinks.find(link => link.dataset.analyticsSite === site);
 const siteOrigin = selectedSite.dataset.origin || location.origin;
 selectedSite.setAttribute('aria-current', 'page');
-const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-const localCollector = isLocal && search.get('source') === 'local';
-const endpoint = localCollector ? 'http://127.0.0.1:8787' : root.dataset.endpoint;
-const isDemo = isLocal && !localCollector;
 const status = document.getElementById('analytics-status');
 const results = document.getElementById('analytics-results');
 const refresh = document.getElementById('analytics-refresh');
 const chart = document.getElementById('analytics-chart');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const cacheKey = `site-analytics-v4:${isDemo ? 'demo' : endpoint}:${selectedSite.dataset.analyticsSite}`;
-const landCacheKey = `site-analytics-land:${root.dataset.map}`;
-const dataCache = new Map();
-const SUMMARY_MAX_AGE = 60000;
-const metricDigits = { views: 6, visitors: 6, countries: 3, today: 4 };
 const axisLayer = svgElement('g');
 const barsLayer = svgElement('g');
 const ticksLayer = svgElement('g');
 chart.append(axisLayer, barsLayer, ticksLayer);
-let selectedDays = search.get('days') === '90' ? 90 : 30;
 let locationTab = 'countries';
 let summary = null;
-let controller;
 let requestVersion = 0;
-let lastAttemptAt = 0;
-let landPromise;
-let statusTimer;
 let countFrame = 0;
 let chartWidth = 0;
 let chartVisible = false;
@@ -209,22 +219,6 @@ function renderLocations() {
   if (summary) renderRanking('analytics-locations', summary[locationTab], locationTab);
 }
 
-function loadLand() {
-  if (!landPromise) {
-    const cached = readSession(landCacheKey);
-    const valid = Array.isArray(cached?.paths) && cached.paths.length && cached.paths.every(path => typeof path === 'string');
-    const data = valid ? Promise.resolve(cached) : fetchJSON(root.dataset.map);
-    landPromise = data.then(land => {
-      document.getElementById('analytics-land').replaceChildren(...land.paths.map(path => svgElement('path', { d: path })));
-      if (!valid) writeSession(landCacheKey, land);
-    }).catch(() => {
-      // Keep statistics usable without the base map; retry on the next load.
-      landPromise = null;
-    });
-  }
-  return landPromise;
-}
-
 function retireGroup(group, animate) {
   group.dataset.active = 'false';
   if (!animate || reducedMotion.matches) {
@@ -354,7 +348,6 @@ function render(data) {
   summary = data;
   selectedDays = data.period.days;
   updateRanges();
-  results.hidden = false;
   root.dataset.state = 'ready';
   updateStatus(data);
   if (!changed) return;
@@ -373,18 +366,24 @@ function updateStatus(data) {
   status.textContent = `${copy.updated} ${updated}`;
 }
 
-async function readSummary(range, { force, signal }) {
+function startRequest(range, force) {
+  controller?.abort();
+  controller = new AbortController();
+  return readSummary(range, force, controller.signal);
+}
+
+async function readSummary(range, force, signal) {
   const cached = dataCache.get(range);
   if (!force && isFreshSummary(cached)) return cached;
   lastAttemptAt = Date.now();
   let data;
   if (isDemo) {
     const { sampleAnalytics } = await import('./analytics-demo.mjs');
-    data = sampleAnalytics(range, Date.now(), selectedSite.dataset.analyticsSite);
+    data = sampleAnalytics(range, Date.now(), site);
   } else {
     const url = new URL('/api/summary', endpoint);
     url.searchParams.set('days', range);
-    if (selectedSite !== defaultSite) url.searchParams.set('site', selectedSite.dataset.analyticsSite);
+    if (site !== sites[0]) url.searchParams.set('site', site);
     if (force) url.searchParams.set('refresh', '1');
     data = await fetchJSON(url, { signal });
   }
@@ -392,13 +391,9 @@ async function readSummary(range, { force, signal }) {
   return { data, receivedAt: Date.now() };
 }
 
-async function load({ force = false } = {}) {
+async function load({ force = false, request } = {}) {
   const version = ++requestVersion;
   const range = selectedDays;
-  controller?.abort();
-  const requestController = new AbortController();
-  controller = requestController;
-  clearTimeout(statusTimer);
   results.setAttribute('aria-busy', 'true');
   refresh.disabled = true;
   refresh.title = copy.refresh;
@@ -407,24 +402,25 @@ async function load({ force = false } = {}) {
   if (!endpoint && !isDemo) {
     status.textContent = copy.unconfigured;
     root.dataset.state = 'unconfigured';
-    results.hidden = true;
     results.setAttribute('aria-busy', 'false');
     return;
   }
   refresh.dataset.loading = 'true';
-  statusTimer = setTimeout(() => { if (!summary) status.textContent = copy.loading; }, 250);
-  loadLand();
+  if (!summary) {
+    root.dataset.state = 'loading';
+    status.textContent = copy.loading;
+  }
   try {
     const cached = dataCache.get(range);
     if (cached) render(cached.data);
-    const entry = await readSummary(range, { force, signal: requestController.signal });
+    const entry = await (request ?? startRequest(range, force));
     if (version !== requestVersion) return;
     dataCache.set(range, entry);
     render(entry.data);
     writeSession(cacheKey, { entries: Array.from(dataCache.values()), digits: metricDigits });
   } catch {
     if (version !== requestVersion) return;
-    requestController.abort();
+    controller?.abort();
     status.textContent = summary ? `${copy.unavailable} ${copy.cached}` : copy.unavailable;
     refresh.title = copy.retry;
     refresh.setAttribute('aria-label', copy.retry);
@@ -434,11 +430,9 @@ async function load({ force = false } = {}) {
       updateRanges();
     } else {
       root.dataset.state = 'error';
-      results.hidden = true;
     }
   } finally {
     if (version === requestVersion) {
-      clearTimeout(statusTimer);
       results.setAttribute('aria-busy', 'false');
       refresh.disabled = false;
       delete refresh.dataset.loading;
@@ -490,6 +484,5 @@ reducedMotion.addEventListener('change', () => {
     revealChart();
   }
 });
-restoreSnapshot();
 updateRanges();
-load();
+load({ request: initialRequest });

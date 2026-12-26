@@ -69,6 +69,7 @@
     })();
   </script>
 
+  {% block head_early %}{% endblock head_early %}
   {% set font_data = load_data(path="static/fonts/generated/manifest.json") %}
   {% for font in font_data.fonts %}
   {% if font.preload | default(value=false) %}
@@ -254,9 +255,11 @@
   {% if config.build_search_index or lang == "zh" %}
   <script defer src="{{ get_url(path='js/search.js', cachebust=true) | safe }}"></script>
   {% endif %}
+  {% block tracking %}
   {% if config.extra.analytics_endpoint | default(value="") != "" %}
   <script defer src="{{ get_url(path='js/analytics-track.js', cachebust=true) | safe }}" data-endpoint="{{ config.extra.analytics_endpoint }}" data-site-origin="{{ config.base_url }}"></script>
   {% endif %}
+  {% endblock tracking %}
   {% block scripts %}{% endblock scripts %}
 </body>
 </html>

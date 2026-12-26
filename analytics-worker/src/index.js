@@ -1,5 +1,6 @@
 // Copyright (c) Xiangyu Li. MIT licensed; see ../../licenses/MIT.txt.
 const DAY_MS = 86_400_000;
+const SUMMARY_CACHE_CONTROL = "public, max-age=60";
 const RETENTION_DAYS = 400;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const BOT = /bot\b|crawler|spider|headless|preview|facebookexternalhit|curl|wget/i;
@@ -165,11 +166,11 @@ export default {
             context.waitUntil(cache.put(key, response.clone()).catch(error => reportError(error, "cache-write", env)));
           }
         }
-        if (refresh) {
-          response = new Response(response.body, response);
-          response.headers.set("Cache-Control", "no-store");
-        }
-        return respond(response);
+        // Cache API hits can carry the zone's longer browser TTL. Keep Age so a
+        // cached summary only has the remainder of its minute left to live.
+        const result = respond(response);
+        result.headers.set("Cache-Control", refresh || !response.ok ? "no-store" : SUMMARY_CACHE_CONTROL);
+        return result;
       }
       return respond(Response.json({ error: "not-found" }, { status: 404 }));
     } catch (error) {
@@ -208,7 +209,7 @@ export class AnalyticsStore {
       return new Response(null, { status: 204 });
     }
     return Response.json(this.summary(Number(url.searchParams.get("days") || 30)), {
-      headers: { "Cache-Control": "public, max-age=60" },
+      headers: { "Cache-Control": SUMMARY_CACHE_CONTROL },
     });
   }
 
@@ -251,7 +252,6 @@ export class AnalyticsStore {
     const rows = (query, ...bindings) => this.sql.exec(query, ...bindings).toArray();
     const period = rows(`SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors,
       COUNT(DISTINCT NULLIF(country, '')) AS countries FROM events WHERE day >= ?`, from)[0];
-    const today = rows("SELECT COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM events WHERE day = ?", to)[0];
     const daily = rows(`SELECT day AS date, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors
       FROM events WHERE day >= ? GROUP BY day ORDER BY day`, from);
     const byDate = new Map(daily.map(row => [row.date, row]));
@@ -259,13 +259,14 @@ export class AnalyticsStore {
       const date = dateAt(now - (dayCount - 1 - index) * DAY_MS);
       return byDate.get(date) || { date, views: 0, visitors: 0 };
     });
+    const { views, visitors } = days.at(-1);
     const meta = Object.fromEntries(rows("SELECT key, value FROM meta").map(row => [row.key, row.value]));
     return {
       generatedAt: new Date(now).toISOString(),
       startedAt: meta.started_at || null,
       period: { days: dayCount, from, to, ...period },
       lifetime: { views: Number(meta.views || 0), visitors: Number(meta.visitors || 0) },
-      today,
+      today: { views, visitors },
       days,
       countries: rows(`SELECT country AS code, COUNT(*) AS views FROM events
         WHERE day >= ? AND country != '' GROUP BY country ORDER BY views DESC, country LIMIT 100`, from),

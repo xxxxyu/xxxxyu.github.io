@@ -67,13 +67,22 @@ data in its ignored `.wrangler/` directory. The tracker excludes loopback hosts
 and analytics pages, so viewing either preview does not create visits.
 
 The UI is in `templates/analytics.html`, `static/js/analytics.js` and
-`sass/_analytics.scss`; labels are in `data/analytics.toml`. The tracker is the
-separate `static/js/analytics-track.js`. The dashboard caches summaries per
-website in sessionStorage and reuses the same base map. Returning to the page
-refreshes summaries older than 60 seconds;
-there is no background polling. The icon beside the update time refreshes on
+`sass/_analytics.scss`. Labels and site IDs are in `data/analytics.toml`. The
+dashboard omits the separate `static/js/analytics-track.js` tracker.
+Zola inlines the paths from `static/data/analytics-land.json` into both dashboard
+pages. The map stays visible while statistics load and if the collector fails.
+The async module starts the selected site's summary request during parsing and
+reuses it when the DOM is ready. A fresh sessionStorage snapshot skips the request.
+Keep the metric labels and values on the dashboard's inherited interface font.
+Using the prose family for those two counters alone brings the entire upright
+prose subset into a cold dashboard visit.
+
+Returning to the page refreshes summaries older than 60 seconds.
+There is no background polling. The icon beside the update time refreshes on
 demand. Refresh requests use `GET /api/summary?days=30&refresh=1` to bypass cached
 results, update the same edge cache entry and return a `no-store` response.
+Regular summary responses set `Cache-Control: public, max-age=60` on both hits
+and misses and retain the cached response's `Age` header.
 Repeated focus events are coalesced and automatic retries are at least 60 seconds
 apart. Requests time out after 10 seconds; failures preserve and label previous
 results, and the refresh icon offers retry. Map loading does not block statistics.
@@ -94,6 +103,12 @@ local storage. They cover concurrent delivery, duplicate events, object eviction
 project path validation, storage isolation, and the deployment check command.
 No Cloudflare login is needed. The bundle
 check builds without publishing; website checks are listed in the README.
+
+For a browser check, open the local dashboard with the collector running.
+Throttle the summary request and verify that the base map is visible first.
+Switch between 30 and 90 days during a slow response and check that the latest
+selection wins. Block the request and verify that a previous snapshot remains
+visible, then unblock it and use the refresh button. Repeat on `/zh/analytics/`.
 
 ## Deployment and troubleshooting
 
