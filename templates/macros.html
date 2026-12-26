@@ -1,4 +1,4 @@
-{% macro citation_badge(pub) -%}
+{% macro citation_badge(pub, lang) -%}
 {%- if pub.citation_id -%}
   {%- set scholar = load_data(path="data/scholar.json", required=false) -%}
   {%- if scholar -%}
@@ -6,14 +6,16 @@
     {%- if article -%}
       {%- set citations = article.cited_by.value | default(value=0) -%}
       {%- if citations >= 10 -%}
-        <a class="pub-card__citations" href="https://scholar.google.com/scholar?q={{ pub.title | urlencode }}" target="_blank" rel="noopener" aria-label="Google Scholar citations"><img src="https://img.shields.io/badge/citations-{{ citations }}-1a5276?logo=Google%20Scholar&logoColor=white&style=flat" alt="Citations: {{ citations }}" loading="lazy"></a>
+        <a class="pub-card__citations" href="https://scholar.google.com/scholar?q={{ pub.title | urlencode }}" target="_blank" rel="noopener" aria-label="Google Scholar · {% if lang == 'zh' %}被引 {{ citations }} 次{% else %}{{ citations }} citations{% endif %}">
+          <span>{% if lang == "zh" %}被引{% else %}citations{% endif %}</span><span>{{ citations }}</span>
+        </a>
       {%- endif -%}
     {%- endif -%}
   {%- endif -%}
 {%- endif -%}
 {%- endmacro citation_badge %}
 
-{% macro pub_card(pub) %}
+{% macro pub_card(pub, lang) %}
 {% set authors = pub.authors
   | replace(from="*", to="<sup>*</sup>")
   | replace(from="†", to="<sup>†</sup>")
@@ -34,7 +36,7 @@
       {%- else -%}
         {{ pub.title | markdown(inline=true) | safe }}
       {%- endif -%}
-      {{- self::citation_badge(pub=pub) -}}
+      {{- self::citation_badge(pub=pub, lang=lang) -}}
     </h3>
     <p class="pub-card__authors">{{ authors | safe }}</p>
     {%- set venue = pub.venue | default(value="") -%}
@@ -53,7 +55,7 @@
     {% endif %}
     <div class="pub-card__links">
       {% if pub.paper_url %}<a href="{{ pub.paper_url }}" target="_blank" rel="noopener"><span>Paper</span></a>{% endif %}
-      {% if pub.blog_url %}{% if pub.paper_url %}<span class="bullet-separator" aria-hidden="true"></span>{% endif %}<a href="{{ pub.blog_url }}"><span>Blog</span></a>{% endif %}
+      {% if pub.blog_url %}{% if pub.paper_url %}<span class="bullet-separator" aria-hidden="true"></span>{% endif %}<a href="{% if lang == 'zh' and pub.blog_url is starting_with('/blog/') %}/zh{% endif %}{{ pub.blog_url }}"><span>{{ trans(key="nav_blog", lang=lang) }}</span></a>{% endif %}
       {% if pub.code_url %}{% if pub.paper_url or pub.blog_url %}<span class="bullet-separator" aria-hidden="true"></span>{% endif %}<a href="{{ pub.code_url }}" target="_blank" rel="noopener"><span>Code</span></a>{% endif %}
       {% if pub.page_url %}{% if pub.paper_url or pub.blog_url or pub.code_url %}<span class="bullet-separator" aria-hidden="true"></span>{% endif %}<a href="{{ pub.page_url }}" target="_blank" rel="noopener"><span>Page</span></a>{% endif %}
       {% if pub.slides_url %}{% if pub.paper_url or pub.blog_url or pub.code_url or pub.page_url %}<span class="bullet-separator" aria-hidden="true"></span>{% endif %}<a href="{{ pub.slides_url }}" target="_blank" rel="noopener"><span>Slides</span></a>{% endif %}

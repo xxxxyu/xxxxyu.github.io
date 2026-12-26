@@ -15,7 +15,8 @@ count. The snapshot also stores the author information and `cited_by`
 statistics. The author's `total` comes from Scholar's citation table.
 
 Publication cards use their configured `citation_id` to look up the article and
-read `cited_by.value`. Cards show citation badges at 10 or more citations. Counts
+read `cited_by.value`. At 10 or more citations the template renders a local
+text badge linking to Google Scholar, with no external image request. Counts
 below 10 are also refreshed. An absent article or a paper awaiting its Scholar ID
 renders its authored publication information. Add the ID after Scholar includes
 the paper in the author listing. Update the configured ID if its record is

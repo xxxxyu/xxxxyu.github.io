@@ -95,7 +95,7 @@
 </div>
 {% for pub in pubs %}
 {% if pub.featured | default(value=false) %}
-{{ pubmacros::pub_card(pub=pub) }}
+{{ pubmacros::pub_card(pub=pub, lang=section.lang) }}
 {% endif %}
 {% endfor %}
 

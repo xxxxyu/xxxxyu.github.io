@@ -47,14 +47,23 @@
 
   &__citations {
     display: inline-flex;
-    align-items: center;
     vertical-align: middle;
     margin-left: var(--bullet-gap);
+    border-radius: 3px;
+    overflow: hidden;
+    white-space: nowrap;
+    font: var(--fw-sans-medium) var(--fs-xs)/1.55 var(--f-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
 
-    img {
-      display: block;
-      height: 1em;
+    span {
+      padding-inline: .4rem;
+      color: var(--c-bg);
+      background: var(--c-text-muted);
+      &:last-child { background: var(--c-accent); }
     }
+
+    &:hover span { background: var(--c-accent-hover); }
   }
 
   &__authors {

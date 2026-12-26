@@ -19,7 +19,7 @@
 
 <div class="papers-index">
 {% for pub in pubs %}
-  {{ pubmacros::pub_card(pub=pub) }}
+  {{ pubmacros::pub_card(pub=pub, lang=section.lang) }}
 {% endfor %}
 </div>
 {% endblock content %}
