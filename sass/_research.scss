@@ -47,7 +47,6 @@ html[data-theme="dark"] { --research-embodied: #c5a17a; --research-agents: #9bab
   select { max-width: 195px; padding: .3rem .1rem; border: 0; background: var(--c-bg); color: var(--c-text); font-size: .82rem; }
 }
 .research-workspace { display: block; margin-top: 1.6rem; }
-.research-explorer:not(.is-enhanced) .research-workspace { display: block; }
 .research-main { min-width: 0; }
 .research-map {
   // Keep prose aligned with the rest of the site while giving the landscape
@@ -181,7 +180,7 @@ html[data-theme="dark"] { --research-embodied: #c5a17a; --research-agents: #9bab
 }
 @media (prefers-reduced-motion: reduce) { .research-node { transition: none; } }
 
-.research-explorer[data-layout] {
+.research-explorer.is-enhanced {
   .research-map__svg { margin: .8rem 0; }
   .research-node text { font-size: 12px; }
   .research-node__subline { font-size: 8px !important; }

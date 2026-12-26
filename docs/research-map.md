@@ -33,14 +33,16 @@ distinct for filtering and future edits.
 
 ## Interaction and layout
 
-Tera emits the complete SVG and the accessible publication list. Page-local
-vanilla JavaScript adds field, role, type, and text filters; hover/focus detail
-cards; direct links; and the animated landscape. The map starts each refresh or
-filter from a randomized compact cloud and uses locally bundled `d3-force` to
-open it into a fixed 820 × 400 landscape frame. A small float continues after
-settling. The page intentionally keeps this motion even when the browser
-reports reduced-motion preferences because animation is the selected
-presentation for this visualization.
+Tera emits the SVG and a complete publication list. Without JavaScript the
+list remains readable. With JavaScript the map takes its place and supports
+field, role, type and text filters, direct links, and hover or focus previews.
+
+The locally bundled `d3-force` expands a compact cloud in an 820 × 400 frame.
+After the layout settles, only the gentle drift continues at a reduced frame
+rate. Hovering or focusing a preview, scrolling the map out of view or hiding
+the tab pauses animation. Returning resumes the same layout. When the reader
+requests reduced motion, the map uses the authored coordinates as a starting
+point and settles before drawing. Font loading updates label widths in place.
 
 The `physics` object in `static/js/research.js` centralizes force parameters.
 Contribution weight controls center attraction and collision mobility, while
@@ -57,7 +59,7 @@ On small screens only the figure scrolls horizontally.
 ## Maintenance
 
 Run the development wrapper (`./serve.sh` or `./serve.ps1`) for live preview.
-Run `zola build` for a production check and
+Run `./build.sh` or `.\build.ps1` for a production check and
 `uv run python -m unittest discover -s tests -v` after changing the research
 data or templates. `tests/test_research.py` checks publication coverage,
 coordinates, supported roles, taxonomy assignments, and destination links.

@@ -17,13 +17,13 @@
   const role = root.querySelector('select[data-role]');
   const kind = root.querySelector('select[data-kind]');
   const mobile = window.matchMedia('(max-width: 800px)');
-  let view = 'map';
-  let floating = true;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const svg = root.querySelector('.research-map__svg');
+  let onScreen = !('IntersectionObserver' in window);
   let topic = 'all';
   let visible = new Set(byId.keys());
   let previewId = null;
-  let layout = 'dynamic';
-  let simulationFrame = null;
+  let animation = null;
   let closeTimer;
   let openTimer;
   let edgeSignature = '';
@@ -131,8 +131,10 @@
       ['oxygen', 'embodied-cpp'], ['oxygen', 'cosmos-lite'],
       ['actprobe', 'zetta'], ['zetta', 'embodiskill']
     ];
-    const curated = defaultPairs.map(([source, id]) => ({ source, id, shared: termsOverlap(byId.get(source), byId.get(id)).length }))
-      .filter(item => item.shared && visible.has(item.source) && visible.has(item.id));
+    const curated = defaultPairs
+      .filter(([source, id]) => visible.has(source) && visible.has(id))
+      .filter(([source, id]) => termsOverlap(byId.get(source), byId.get(id)).length)
+      .map(([source, id]) => ({ source, id }));
     if (curated.length) return curated;
     const result = [];
     for (let i = 0; i < cards.length; i += 1) {
@@ -184,13 +186,16 @@
   function hidePreview() {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
+    if (!previewId) return;
     preview.hidden = true;
     previewId = null;
     drawConnections(null);
+    animation?.resume();
   }
 
   function showPreview(id, node) {
     clearTimeout(closeTimer);
+    animation?.pause();
     previewId = id;
     preview.replaceChildren(previewCard(id));
     preview.hidden = false;
@@ -209,47 +214,23 @@
     closeTimer = setTimeout(hidePreview, 220);
   }
 
-  function setView(next) {
-    view = next;
-    root.dataset.viewMode = next;
-    hidePreview();
-    map.hidden = view !== 'map';
-    list.hidden = true;
-  }
-
-  function setLayout(next) {
-    layout = next;
-    root.dataset.layout = next;
-    root.querySelector('.research-map__svg').setAttribute('viewBox', '0 0 820 400');
-    if (next === 'dynamic') startSimulation();
-    else stopSimulation(true);
-  }
-
-  function stopSimulation(reset) {
-    if (simulationFrame) cancelAnimationFrame(simulationFrame);
-    simulationFrame = null;
-    if (!reset) return;
-    nodes.forEach(node => {
-      node.dataset.x = node.dataset.authoredX;
-      node.dataset.y = node.dataset.authoredY;
-      node.setAttribute('transform', `translate(${node.dataset.x} ${node.dataset.y})`);
-    });
-    drawConnections(previewId);
-  }
-
   // Visual physics, not literal gravitational mass. Contribution changes only
   // centrality and collision mobility; taxonomy alone determines link strength.
   const physics = Object.freeze({
     width: 820, height: 400, cx: 410, cy: 180,
     centerX: .05, centerY: .06, leadershipBoost: 4.5,
     repulsion: -135, linkLength: 112, linkStrength: .085,
-    collisionRadius: 36, labelGap: 24, rowGap: 88,
-    edgeBand: 65, edgeStrength: .12, paddingX: 14, top: 45, bottom: 320,
+    collisionRadius: 36, labelGap: 12, rowGap: 76,
+    edgeBand: 65, edgeStrength: .12, paddingX: 14, top: 26, bottom: 342,
     cooling: .028, stopAlpha: .018, damping: .4, floatAmplitude: 5
   });
 
+  const driftIntervalMs = 70;
+
   function startSimulation() {
-    stopSimulation(false);
+    animation?.pause();
+    animation = null;
+    if (!visible.size) return;
     const active = nodes.filter(n => visible.has(n.dataset.node));
     const links = [];
     for (let i = 0; i < active.length; i += 1) for (let j = i + 1; j < active.length; j += 1) {
@@ -261,15 +242,24 @@
       const contribution = Math.max(0, Math.min(1, Number(node.dataset.weight) || .2));
       const lead = node.classList.contains('research-node--author') || node.classList.contains('research-node--section');
       const importance = lead ? Math.max(.85, contribution) : contribution;
+      // Use authored positions for a repeatable static view. Animated nodes
+      // spread out from a compact cloud near the center.
+      const angle = Math.random() * Math.PI * 2;
+      const radius = lead ? Math.random() * 12 : 8 + Math.random() * 18;
       return {
-      id: node.dataset.node, node, importance, mobility: 1 / (1 + importance),
-      half: Math.max(...[...node.querySelectorAll('text')].map(el => el.getComputedTextLength()), 32) / 2 + 10,
-      // Begin as a compact cloud. Leads start slightly nearer its core, while
-      // still receiving a random angle and radius before the force pass opens it.
-      ...(() => { const angle = Math.random() * Math.PI * 2; const radius = lead ? Math.random() * 12 : 8 + Math.random() * 18; return { x: physics.cx + Math.cos(angle) * radius, y: physics.cy + Math.sin(angle) * radius }; })(),
-      vx: (Math.random() - .5) * 2.5, vy: (Math.random() - .5) * 2.5
+        id: node.dataset.node, node, importance, mobility: 1 / (1 + importance),
+        half: 0,
+        x: reducedMotion.matches ? +node.dataset.originX : physics.cx + Math.cos(angle) * radius,
+        y: reducedMotion.matches ? +node.dataset.originY : physics.cy + Math.sin(angle) * radius,
       };
     });
+    function measureLabels() {
+      for (const n of simNodes) {
+        const widths = Array.from(n.node.querySelectorAll('text'), text => text.getComputedTextLength());
+        n.half = Math.max(...widths, 32) / 2 + 10;
+      }
+    }
+    measureLabels();
     const simulation = d3.forceSimulation(simNodes).stop()
       .alpha(1).alphaDecay(physics.cooling).velocityDecay(physics.damping)
       .force('links', d3.forceLink(links).id(n => n.id)
@@ -292,52 +282,98 @@
 
     function constrain() {
       for (let pass = 0; pass < 24; pass++) {
+        let overlap = false;
         for (let i = 0; i < simNodes.length; i++) for (let j = i + 1; j < simNodes.length; j++) {
           const a = simNodes[i], b = simNodes[j], dx = b.x - a.x, dy = b.y - a.y;
-          const ox = a.half + b.half + physics.labelGap - Math.abs(dx), oy = physics.rowGap + 18 - Math.abs(dy);
-          if (ox > 0 && oy > 0) {
+          const ox = a.half + b.half + physics.labelGap - Math.abs(dx), oy = physics.rowGap - Math.abs(dy);
+          if (ox > .1 && oy > .1) {
+            overlap = true;
             const share = a.mobility / (a.mobility + b.mobility);
-            if (ox < oy) { const push = (dx >= 0 ? 1 : -1) * ox; a.x -= push * share; b.x += push * (1 - share); }
+            // Compare gaps in proportion to the available canvas. Otherwise
+            // crowded columns keep pushing labels past the top and bottom.
+            if (ox / physics.width < oy / physics.height) { const push = (dx >= 0 ? 1 : -1) * ox; a.x -= push * share; b.x += push * (1 - share); }
             else { const push = (dy >= 0 ? 1 : -1) * oy; a.y -= push * share; b.y += push * (1 - share); }
           }
         }
-      simNodes.forEach(n => {
-        n.x = Math.max(n.half + physics.paddingX, Math.min(physics.width - physics.paddingX - n.half, n.x));
-        n.y = Math.max(physics.top, Math.min(physics.bottom, n.y));
-      });
+        simNodes.forEach(n => {
+          n.x = Math.max(n.half + physics.paddingX, Math.min(physics.width - physics.paddingX - n.half, n.x));
+          n.y = Math.max(physics.top, Math.min(physics.bottom, n.y));
+        });
+        if (!overlap) break;
       }
-
     }
 
-    const svg = root.querySelector('.research-map__svg');
-    svg.setAttribute('viewBox', '0 0 820 400');
     svg.style.minWidth = active.length > 3 ? '660px' : '0';
     let phase = Math.random() * Math.PI * 2;
     let last = 0;
-    const frame = time => {
-      simulationFrame = null;
-      if (layout !== 'dynamic' || view !== 'map') return;
-      const elapsed = last ? Math.min(50, time - last) : 0; last = time;
-      // Motion is the explicitly selected presentation for this landscape.
-      const reduced = false;
-      if (!previewId) {
-        // A continuously running low-amplitude drift gives the settled graph
-        // the breathing quality of the previous landscape version.
-        if (floating && !reduced) phase += elapsed / 1000;
-        if (simulation.alpha() > physics.stopAlpha && !reduced) { simulation.tick(); constrain(); }
-      }
+    let frameId = null;
+    let driftTimer = null;
+
+    function paint() {
+      const motion = reducedMotion.matches ? 0 : physics.floatAmplitude;
       simNodes.forEach((n, i) => {
-        const motion = floating && !reduced ? physics.floatAmplitude : 0;
         const x = n.x + motion * Math.sin(phase * .72 + i * 1.7);
         const y = n.y + motion * .72 * Math.cos(phase * .61 + i * 1.3);
         n.node.dataset.x = x; n.node.dataset.y = y;
         n.node.setAttribute('transform', `translate(${x} ${y})`);
       });
-      if (hullGroup) hullGroup.style.opacity = '1';
-      drawConnections(previewId);
-      if (!reduced && (floating || simulation.alpha() > physics.stopAlpha)) simulationFrame = requestAnimationFrame(frame);
+      // Edges and hover classes only change on filtering or preview events.
+      updateEdgeGeometry();
+      updateHulls();
+    }
+
+    function pause() {
+      cancelAnimationFrame(frameId);
+      clearTimeout(driftTimer);
+      frameId = driftTimer = null;
+      last = 0;
+    }
+
+    function resume() {
+      if (document.hidden || !onScreen || previewId || reducedMotion.matches) return;
+      if (frameId === null && driftTimer === null) frameId = requestAnimationFrame(frame);
+    }
+
+    function frame(time) {
+      frameId = null;
+      if (last) phase += Math.min(150, time - last) / 1000;
+      last = time;
+      if (simulation.alpha() > physics.stopAlpha) {
+        simulation.tick();
+        constrain();
+      }
+      paint();
+      if (simulation.alpha() > physics.stopAlpha) resume();
+      else {
+        // Once settled, the small drift only needs about twelve frames per second.
+        driftTimer = setTimeout(() => {
+          driftTimer = null;
+          resume();
+        }, driftIntervalMs);
+      }
+    }
+
+    function syncMotion() {
+      pause();
+      if (reducedMotion.matches) {
+        // Settle off-DOM and expose a single static layout.
+        for (let step = 0; step < 8; step++) {
+          simulation.tick(10);
+          constrain();
+        }
+        paint();
+      } else resume();
+    }
+
+    animation = {
+      pause, resume, syncMotion,
+      remeasure() {
+        measureLabels();
+        constrain();
+        paint();
+      },
     };
-    frame(performance.now());
+    syncMotion();
   }
 
   function filter() {
@@ -355,11 +391,10 @@
       if (matches) visible.add(card.dataset.work);
     });
     root.querySelector('.research-empty').hidden = visible.size !== 0;
-    map.hidden = view !== 'map' || visible.size === 0;
+    map.hidden = visible.size === 0;
     root.querySelectorAll('[data-topic]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.topic === topic)));
     drawConnections(null);
-    if (root.dataset.layout && visible.size) startSimulation();
-    else stopSimulation(false);
+    startSimulation();
   }
 
   function reset() {
@@ -367,8 +402,8 @@
   }
 
   nodes.forEach(node => {
-    node.dataset.authoredX = node.dataset.x;
-    node.dataset.authoredY = node.dataset.y;
+    node.dataset.originX = node.dataset.x;
+    node.dataset.originY = node.dataset.y;
     node.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'mouse' || mobile.matches) return;
       clearTimeout(openTimer); clearTimeout(closeTimer);
@@ -396,15 +431,26 @@
     event.preventDefault();
     const id = link.dataset.locate;
     if (!visible.has(id)) reset();
-    setView('map');
+    hidePreview();
     nodeById.get(id).scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSimulation(false); else if (layout === 'dynamic' && view === 'map') startSimulation(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) animation?.pause();
+    else animation?.resume();
+  });
+  reducedMotion.addEventListener('change', () => animation?.syncMotion());
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen) animation?.resume();
+      else animation?.pause();
+    }).observe(svg);
+  }
 
   root.classList.add('is-enhanced');
+  list.hidden = true;
   root.querySelector('.research-controls').hidden = false;
   filter();
-  setView('map');
-  setLayout('dynamic');
-  document.fonts.ready.then(() => { if (visible.size) startSimulation(); });
+  // Update label widths without replaying the initial expansion.
+  document.fonts.ready.then(() => animation?.remeasure());
 })();
