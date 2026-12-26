@@ -32,6 +32,14 @@ def source_fingerprint() -> tuple[tuple[Path, bytes], ...]:
         except FileNotFoundError:
             # Editors can rename/delete a file between discovery and reading.
             continue
+    # Avoid hashing the full source fonts every 750 ms. A change here triggers
+    # the generator's content hash check, including when a font is replaced.
+    for source in sorted({target.source for target in fonts.FONT_TARGETS}):
+        try:
+            info = source.stat()
+        except FileNotFoundError:
+            continue
+        fingerprint.append((source, f"{info.st_size}:{info.st_mtime_ns}:{info.st_ino}".encode("ascii")))
     return tuple(fingerprint)
 
 

@@ -12,6 +12,9 @@
 }
 
 // Web-font faces are generated from source text in fonts/generated/fonts.css.
+html[lang="en"]:not([data-site-language="zh"]) {
+  --f-sans-sc: "Noto Sans SC UI", "Noto Sans SC Site";
+}
 
 // ---------- Color Palette ----------
 :root {
@@ -39,7 +42,7 @@
   // ---------- Typography ----------
   --f-prose:       "Source Serif 4", "Noto Serif SC Site", Georgia, "Times New Roman", serif;
   --f-serif:       "Libre Baskerville", "Noto Serif SC Site", Georgia, "Times New Roman", serif;
-  --f-sans:        "Source Sans 3", "Noto Sans SC Site", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --f-sans:        "Source Sans 3", var(--f-sans-sc, "Noto Sans SC Site"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --f-mono:        "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
 
   --fs-xs:   0.75rem;   // 12px

@@ -71,7 +71,7 @@
 
   {% set font_data = load_data(path="static/fonts/generated/manifest.json") %}
   {% for font in font_data.fonts %}
-  {% if font.style == "normal" and (not font.cjk or lang == "zh") %}
+  {% if font.preload | default(value=false) %}
   <link rel="preload" href="{{ font.url | safe }}" as="font" type="font/woff2" crossorigin>
   {% endif %}
   {% endfor %}

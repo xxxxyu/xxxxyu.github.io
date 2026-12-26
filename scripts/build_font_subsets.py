@@ -35,14 +35,30 @@ TEXT_FILES = (
     REPO_ROOT / "config.toml",
     REPO_ROOT / "static" / "search_index.zh.json",
 )
-TEXT_SUFFIXES = {".css", ".html", ".js", ".json", ".md", ".scss", ".toml", ".txt", ".xml"}
+TEXT_SUFFIXES = {".css", ".html", ".js", ".mjs", ".json", ".md", ".scss", ".toml", ".txt", ".xml"}
 RENDERED_SUFFIXES = {".html", ".json", ".txt", ".xml"}
 MANIFEST_PATH = REPO_ROOT / ".font-subsets-manifest.json"
 LOCK_PATH = REPO_ROOT / ".font-subsets.lock"
-SUBSET_FORMAT_VERSION = 2
-GENERATED_ROOT = REPO_ROOT / "static/fonts/generated"
+SUBSET_FORMAT_VERSION = 4
+FONT_ROOT = REPO_ROOT / "static/fonts"
+GENERATED_ROOT = FONT_ROOT / "generated"
+NOTO_SANS_SOURCE = FONT_ROOT / "noto-sans-sc/NotoSansSC-VariableFont_wght.woff2"
 FONT_CSS = GENERATED_ROOT / "fonts.css"
 FONT_CATALOG = GENERATED_ROOT / "manifest.json"
+# These sources supply the language toggle, social links and press labels.
+UI_SOURCES = {
+    REPO_ROOT / "templates/base.html",
+    REPO_ROOT / "templates/index.html",
+    REPO_ROOT / "static/js/site-language.js",
+    REPO_ROOT / "data/news.toml",
+    REPO_ROOT / "data/papers.toml",
+}
+
+
+@dataclass(frozen=True)
+class Coverage:
+    site: set[int]
+    ui: set[int]
 
 
 @dataclass(frozen=True)
@@ -54,32 +70,57 @@ class FontTarget:
     weight: str
     style: str = "normal"
     cjk: bool = False
+    ui_only: bool = False
+    preload: bool = False
+
+
+def latin_pair(
+    family: str, stem: str, weight: str, upright: str, italic: str, *, preload: bool = False
+) -> tuple[FontTarget, FontTarget]:
+    """Share one family definition across the upright and on-demand italic faces."""
+    return (
+        FontTarget(family, FONT_ROOT / upright, GENERATED_ROOT / f"{stem}.woff2",
+                   family, weight, preload=preload),
+        FontTarget(family, FONT_ROOT / italic, GENERATED_ROOT / f"{stem}-italic.woff2",
+                   family, weight, style="italic"),
+    )
 
 
 FONT_TARGETS = (
     FontTarget(
         "Noto Serif SC",
-        REPO_ROOT / "static/fonts/noto-serif-sc/NotoSerifSC-VariableFont_wght.woff2",
+        FONT_ROOT / "noto-serif-sc/NotoSerifSC-VariableFont_wght.woff2",
         GENERATED_ROOT / "noto-serif.woff2",
         "Noto Serif SC Site", "200 900", cjk=True,
     ),
     FontTarget(
         "Noto Sans SC",
-        REPO_ROOT / "static/fonts/noto-sans-sc/NotoSansSC-VariableFont_wght.woff2",
+        NOTO_SANS_SOURCE,
         GENERATED_ROOT / "noto-sans.woff2",
         "Noto Sans SC Site", "100 900", cjk=True,
     ),
-    *(
-        FontTarget(family, REPO_ROOT / "static/fonts" / source,
-                   GENERATED_ROOT / output, family, weight, style)
-        for family, source, output, weight, style in (
-            ("Libre Baskerville", "libre-baskerville/LibreBaskerville-VariableFont_wght.woff2", "display.woff2", "400 700", "normal"),
-            ("Libre Baskerville", "libre-baskerville/LibreBaskerville-Italic-VariableFont_wght.woff2", "display-italic.woff2", "400 700", "italic"),
-            ("Source Serif 4", "source-serif-4/SourceSerif4Variable-Roman.ttf.woff2", "prose.woff2", "200 900", "normal"),
-            ("Source Serif 4", "source-serif-4/SourceSerif4Variable-Italic.woff2", "prose-italic.woff2", "200 900", "italic"),
-            ("Source Sans 3", "source-sans-3/SourceSans3VF-Upright.ttf.woff2", "sans.woff2", "200 900", "normal"),
-            ("Source Sans 3", "source-sans-3/SourceSans3VF-Italic.ttf.woff2", "sans-italic.woff2", "200 900", "italic"),
-        )
+    FontTarget(
+        "Noto Sans SC UI",
+        NOTO_SANS_SOURCE,
+        GENERATED_ROOT / "noto-sans-ui.woff2",
+        "Noto Sans SC UI", "100 900", cjk=True, ui_only=True,
+    ),
+    *latin_pair(
+        "Libre Baskerville", "display", "400 700",
+        "libre-baskerville/LibreBaskerville-VariableFont_wght.woff2",
+        "libre-baskerville/LibreBaskerville-Italic-VariableFont_wght.woff2",
+        preload=True,
+    ),
+    *latin_pair(
+        "Source Serif 4", "prose", "200 900",
+        "source-serif-4/SourceSerif4Variable-Roman.ttf.woff2",
+        "source-serif-4/SourceSerif4Variable-Italic.woff2",
+    ),
+    *latin_pair(
+        "Source Sans 3", "sans", "200 900",
+        "source-sans-3/SourceSans3VF-Upright.ttf.woff2",
+        "source-sans-3/SourceSans3VF-Italic.ttf.woff2",
+        preload=True,
     ),
 )
 
@@ -133,13 +174,20 @@ def characters_in(paths: list[Path]) -> set[int]:
     return characters_from_texts(sources)
 
 
-def source_characters() -> set[int]:
-    return characters_in(source_text_files())
+def source_characters() -> Coverage:
+    paths = set(source_text_files())
+    labels = characters_in(sorted(paths & UI_SOURCES))
+    site = labels | characters_in(sorted(paths - UI_SOURCES))
+    # Leave punctuation from translated templates in the main CJK faces.
+    ui = {point for point in labels if is_cjk_character(chr(point)) and chr(point).isalpha()}
+    return Coverage(site, ui)
 
 
-def target_characters(target: FontTarget, required: set[int]) -> set[int]:
+def target_characters(target: FontTarget, required: Coverage) -> set[int]:
     """Partition one source snapshot without rereading files for every face."""
-    return {point for point in required if is_cjk_character(chr(point)) == target.cjk}
+    if target.ui_only:
+        return required.ui
+    return {point for point in required.site if is_cjk_character(chr(point)) == target.cjk}
 
 
 def unicode_range(codepoints: set[int]) -> str:
@@ -272,24 +320,27 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def input_fingerprint(required: set[int]) -> dict[str, object]:
-    validate_source_fonts()
-    character_digest = hashlib.sha256(
+def character_digest(required: set[int]) -> str:
+    return hashlib.sha256(
         ",".join(f"{codepoint:X}" for codepoint in sorted(required)).encode("ascii")
     ).hexdigest()
+
+
+def input_fingerprint(required: Coverage) -> dict[str, object]:
+    validate_source_fonts()
+    sources = {path: sha256(path) for path in {target.source for target in FONT_TARGETS}}
     return {
         "format_version": SUBSET_FORMAT_VERSION,
         "generator_sha256": sha256(Path(__file__)),
         "fonttools_version": fonttools_version,
-        "characters_sha256": character_digest,
-        "source_fonts": {
-            str(target.source.relative_to(REPO_ROOT)): sha256(target.source)
+        "faces": {
+            target.output.name: [sources[target.source], character_digest(target_characters(target, required))]
             for target in FONT_TARGETS
         },
     }
 
 
-def cache_key(required: set[int]) -> str:
+def cache_key(required: Coverage) -> str:
     serialized = json.dumps(input_fingerprint(required), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
@@ -302,18 +353,30 @@ def load_manifest() -> dict[str, object] | None:
     return manifest if isinstance(manifest, dict) else None
 
 
-def subsets_are_current(required: set[int]) -> bool:
-    manifest = load_manifest()
-    if manifest is None or manifest.get("inputs") != input_fingerprint(required):
-        return False
+def stale_targets(inputs: dict[str, object]) -> tuple[FontTarget, ...] | None:
+    """None means a cache hit. An empty tuple only needs fresh CSS and manifests."""
+    manifest = load_manifest() or {}
+    previous = manifest.get("inputs")
     outputs = manifest.get("outputs")
-    if not isinstance(outputs, dict):
-        return False
-    for output in generated_paths():
-        relative = str(output.relative_to(REPO_ROOT))
-        if not output.is_file() or outputs.get(relative) != sha256(output):
-            return False
-    return True
+    if not isinstance(previous, dict) or not isinstance(outputs, dict):
+        return FONT_TARGETS
+    faces = previous.get("faces")
+    current = inputs["faces"]
+    if not isinstance(faces, dict) or not isinstance(current, dict):
+        return FONT_TARGETS
+    if any(previous.get(k) != v for k, v in inputs.items() if k != "faces"):
+        return FONT_TARGETS
+
+    def intact(path: Path) -> bool:
+        return path.is_file() and outputs.get(str(path.relative_to(REPO_ROOT))) == sha256(path)
+
+    stale = tuple(
+        target for target in FONT_TARGETS
+        if faces.get(target.output.name) != current[target.output.name] or not intact(target.output)
+    )
+    if stale or previous != inputs or not intact(FONT_CSS) or not intact(FONT_CATALOG):
+        return stale
+    return None
 
 
 def generated_paths() -> tuple[Path, ...]:
@@ -327,7 +390,7 @@ def write_web_assets() -> None:
     for target in FONT_TARGETS:
         path = "/" + target.output.relative_to(REPO_ROOT / "static").as_posix()
         url = path + "?v=" + sha256(target.output)[:12]
-        fonts.append({"url": url, "cjk": target.cjk, "style": target.style})
+        fonts.append({"url": url, "preload": target.preload})
         faces.append(
             f'@font-face{{font-family:"{target.family}";font-style:{target.style};'
             f'font-weight:{target.weight};font-display:swap;src:url("{url}") format("woff2");'
@@ -337,9 +400,9 @@ def write_web_assets() -> None:
     atomic_write(FONT_CATALOG, (json.dumps({"fonts": fonts}) + "\n").encode())
 
 
-def write_manifest(required: set[int]) -> None:
+def write_manifest(inputs: dict[str, object]) -> None:
     manifest = {
-        "inputs": input_fingerprint(required),
+        "inputs": inputs,
         "outputs": {
             str(output.relative_to(REPO_ROOT)): sha256(output)
             for output in generated_paths()
@@ -399,24 +462,25 @@ def ignore_interrupt_in_worker() -> None:
     signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
-def build_subsets(required: set[int]) -> list[Path]:
-    if not required:
+def build_subsets(required: Coverage, targets: tuple[FontTarget, ...] = FONT_TARGETS) -> list[Path]:
+    if not required.site:
         raise RuntimeError("No printable characters were found in the site sources")
     validate_source_fonts()
     jobs: list[tuple[FontTarget, set[int]]] = []
-    for target in FONT_TARGETS:
+    for target in targets:
         supported = target_characters(target, required) & font_codepoints(target.source)
         if not supported:
             raise RuntimeError(f"{target.label} supports none of the characters used by the site")
         jobs.append((target, supported))
 
+    if not jobs:
+        return []
     changed: list[Path] = []
     pool = Pool(processes=min(4, len(jobs)), initializer=ignore_interrupt_in_worker)
     try:
         generated_fonts = pool.map(subset_job, jobs)
-    except KeyboardInterrupt:
-        # The parent owns interruption. Stop workers promptly instead of
-        # waiting for the font jobs to finish during shell startup.
+    except BaseException:
+        # A failed job or interrupt must release the workers before the build lock.
         pool.terminate()
         pool.join()
         raise
@@ -431,21 +495,23 @@ def build_subsets(required: set[int]) -> list[Path]:
     return changed
 
 
-def ensure_subsets(required: set[int]) -> tuple[list[Path], bool]:
-    if subsets_are_current(required):
+def ensure_subsets(required: Coverage) -> tuple[list[Path], bool]:
+    if stale_targets(input_fingerprint(required)) is None:
         return [], True
     with generation_lock():
         # A concurrent process may have completed while this one waited.
-        if subsets_are_current(required):
+        inputs = input_fingerprint(required)
+        targets = stale_targets(inputs)
+        if targets is None:
             return [], True
-        print("Font inputs changed; rebuilding font subsets…", flush=True)
-        changed = build_subsets(required)
+        print(f"Rebuilding {len(targets)} font subsets and refreshing metadata…", flush=True)
+        changed = build_subsets(required, targets)
         write_web_assets()
-        write_manifest(required)
+        write_manifest(inputs)
         return changed, False
 
 
-def validate_subsets(required: set[int], *, context: str) -> None:
+def validate_subsets(required: Coverage, *, context: str) -> None:
     for target in FONT_TARGETS:
         if not target.output.is_file():
             raise RuntimeError(
@@ -460,13 +526,13 @@ def validate_subsets(required: set[int], *, context: str) -> None:
             )
 
 
-def print_summary(required: set[int], changed: list[Path], *, cached: bool = False) -> None:
+def print_summary(required: Coverage, changed: list[Path], *, cached: bool = False) -> None:
     state = "already current" if cached else ("updated" if changed else "regenerated")
     sizes = ", ".join(
         f"{target.output.name} {target.output.stat().st_size / 1024:.0f} KiB"
         for target in FONT_TARGETS
     )
-    print(f"Web-font subsets {state}: {len(required)} characters; {sizes}", flush=True)
+    print(f"Web-font subsets {state}: {len(required.site)} characters ({len(required.ui)} UI); {sizes}", flush=True)
 
 
 def main() -> int:
@@ -497,10 +563,10 @@ def main() -> int:
             rendered_root = args.check_rendered.resolve()
             if not rendered_root.is_dir():
                 raise RuntimeError(f"Rendered site directory does not exist: {rendered_root}")
-            required |= rendered_characters(rendered_root)
+            required = Coverage(required.site | rendered_characters(rendered_root), required.ui)
 
         if args.check:
-            if not subsets_are_current(required):
+            if stale_targets(input_fingerprint(required)) is not None:
                 raise RuntimeError("Web-font subsets are stale; run this script without --check")
             validate_subsets(required, context="site sources")
             return 0
@@ -514,7 +580,7 @@ def main() -> int:
                 print("Forcing web-font subset rebuild…", flush=True)
                 changed = build_subsets(required)
                 write_web_assets()
-                write_manifest(required)
+                write_manifest(input_fingerprint(required))
             cached = False
         else:
             changed, cached = ensure_subsets(required)
