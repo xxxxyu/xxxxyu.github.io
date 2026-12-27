@@ -96,7 +96,7 @@
         "cites_id": "6848535581213446533",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=6848535581213446533",
         "serpapi_link": "https://serpapi.com/search.json?cites=6848535581213446533&engine=google_scholar&hl=en",
-        "value": 21
+        "value": 22
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:_Ybze24A_UAC",
       "publication": "arXiv preprint arXiv:2608.30880, 2026",
@@ -188,7 +188,7 @@
         "cites_id": "8727976682675339018",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=8727976682675339018",
         "serpapi_link": "https://serpapi.com/search.json?cites=8727976682675339018&engine=google_scholar&hl=en",
-        "value": 88
+        "value": 89
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u-x6o8ySG0sC",
       "publication": "Proceedings of the 30th Annual International Conference on Mobile Computing …, 2024",
@@ -216,7 +216,7 @@
         "cites_id": "7941871506997289466",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=7941871506997289466",
         "serpapi_link": "https://serpapi.com/search.json?cites=7941871506997289466&engine=google_scholar&hl=en",
-        "value": 68
+        "value": 71
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:uLbwQdceFCQC",
       "publication": "[Hugging Face #1 Paper of the Day] arXiv preprint arXiv:2608.16590, 2026",
@@ -287,15 +287,15 @@
         "year": 2025
       },
       {
-        "citations": 506,
+        "citations": 511,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 943,
-          "since_2021": 943
+          "all": 948,
+          "since_2021": 948
         }
       },
       {
@@ -312,5 +312,5 @@
       }
     ]
   },
-  "total": 943
+  "total": 948
 }
