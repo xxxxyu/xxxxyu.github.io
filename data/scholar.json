@@ -18,7 +18,7 @@
         "cites_id": "10954692126537567943",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=10954692126537567943",
         "serpapi_link": "https://serpapi.com/search.json?cites=10954692126537567943&engine=google_scholar&hl=en",
-        "value": 7
+        "value": 8
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:D_sINldO8mEC",
       "publication": "[MobiSys 2026 Best Paper Award Runner-Up] Proceedings of the 24th Annual …, 2026",
@@ -202,7 +202,7 @@
         "cites_id": "341960020687636051",
         "link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=341960020687636051",
         "serpapi_link": "https://serpapi.com/search.json?cites=341960020687636051&engine=google_scholar&hl=en",
-        "value": 545
+        "value": 546
       },
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=IjoWeIMAAAAJ&pagesize=100&citation_for_view=IjoWeIMAAAAJ:u5HHmVD_uO8C",
       "publication": "arXiv preprint arXiv:2401.05459, 2024",
@@ -287,15 +287,15 @@
         "year": 2025
       },
       {
-        "citations": 511,
+        "citations": 513,
         "year": 2026
       }
     ],
     "table": [
       {
         "citations": {
-          "all": 948,
-          "since_2021": 948
+          "all": 950,
+          "since_2021": 950
         }
       },
       {
@@ -312,5 +312,5 @@
       }
     ]
   },
-  "total": 948
+  "total": 950
 }
